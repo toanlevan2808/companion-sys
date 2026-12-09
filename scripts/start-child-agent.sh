@@ -12,6 +12,8 @@ PAIR_CODE=""
 DEVICE_NAME="$(hostname)"
 WITH_UI=false
 VERIFY_SSL="${OGK_VERIFY_SSL:-false}"
+ADMIN_TOKEN="${OGK_ADMIN_TOKEN:-}"
+DEMO_MODE=false
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -22,6 +24,8 @@ while [[ $# -gt 0 ]]; do
     --device-name=*) DEVICE_NAME="${1#*=}" ;;
     --with-ui) WITH_UI=true ;;
     --strict-ssl) VERIFY_SSL=true ;;
+    --admin-token=*) ADMIN_TOKEN="${1#*=}" ;;
+    --demo-mode) DEMO_MODE=true ;;
   esac
   shift
 done
@@ -46,12 +50,16 @@ export OGK_AGENT_PORT="$AGENT_PORT"
 export OGK_LOCAL_TOKEN="$LOCAL_TOKEN"
 export OGK_AGENT_SERVER_URL="$SERVER_URL"
 export OGK_VERIFY_SSL="$VERIFY_SSL"
+export OGK_ADMIN_TOKEN="$ADMIN_TOKEN"
+export OGK_DEMO_MODE="$DEMO_MODE"
 
 echo ""
 echo "------------------------------------------------------------"
 echo " OGK-Agent Local HTTP : http://127.0.0.1:${AGENT_PORT}"
 echo " X-OGK-Local-Token    : ${LOCAL_TOKEN}"
 echo " Ket noi OGK-Server   : ${SERVER_URL}"
+if [[ -n "$ADMIN_TOKEN" ]]; then echo " Token quan tri       : DA DAT (khong in ra)"; else echo " Token quan tri       : TRONG -> khoa tat loc/xoa du lieu/ghep lai"; fi
+echo " Che do demo (lab)    : ${DEMO_MODE}"
 echo "------------------------------------------------------------"
 echo ""
 

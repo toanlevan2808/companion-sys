@@ -448,6 +448,8 @@ export interface AgentStatusResponse {
   reports?: ParentReportSummary | null;
   auditLogs?: AuditLogEntry[];
   paired?: boolean;
+  /** true chỉ khi agent chạy OGK_DEMO_MODE=true (phòng lab) → hiện công cụ mô phỏng */
+  demoMode?: boolean;
   deviceId?: string;
   childId?: string;
   serverUrl?: string;

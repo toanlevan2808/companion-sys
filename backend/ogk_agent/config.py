@@ -47,7 +47,16 @@ class AgentSettings(BaseSettings):
 
     host: str = Field(default="127.0.0.1", alias="OGK_AGENT_HOST")
     port: int = Field(default=17890, alias="OGK_AGENT_PORT")
+    # Token "cấp trẻ": giao diện Máy của Trẻ dùng để xem trạng thái và gửi yêu cầu.
+    # Trẻ có thể biết token này, nên nó KHÔNG được mở các thao tác làm yếu luật.
     local_token: str = Field(default="", alias="OGK_LOCAL_TOKEN")
+    # Token "cấp quản trị": chỉ phụ huynh/quản trị viên biết, lưu trong tệp chỉ
+    # SYSTEM và Administrators đọc được. Cần cho: tắt lọc DNS, xóa dữ liệu cục bộ,
+    # ghép đôi lại khi máy đã ghép. Để trống = khóa hẳn các thao tác này qua API.
+    admin_token: str = Field(default="", alias="OGK_ADMIN_TOKEN")
+    # Chế độ demo phòng lab: bật nút "Mô phỏng kịch bản kiểm thử" và endpoint
+    # /agent/demo/simulate. MẶC ĐỊNH TẮT — không bao giờ bật trên máy thật của trẻ.
+    demo_mode: bool = Field(default=False, alias="OGK_DEMO_MODE")
     server_url: str = Field(
         default="https://127.0.0.1:8443", alias="OGK_AGENT_SERVER_URL"
     )

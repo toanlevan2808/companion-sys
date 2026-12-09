@@ -131,6 +131,41 @@ def create_agent_local_app(
                 detail="Header X-OGK-Local-Token không hợp lệ hoặc bị thiếu.",
             )
 
+    # ------------------------------------------------------------------
+    # Phân quyền 2 cấp (sửa lỗ hổng "trẻ tự gỡ luật"):
+    #   - X-OGK-Local-Token  : cấp trẻ — xem trạng thái, gửi yêu cầu. Trẻ biết cũng không sao.
+    #   - X-OGK-Admin-Token  : cấp phụ huynh — tắt lọc, xóa dữ liệu, ghép đôi lại.
+    #   - OGK_DEMO_MODE=true : chỉ trong phòng lab, mở thêm công cụ mô phỏng kiểm thử.
+    # ------------------------------------------------------------------
+    def _admin_token_valid(token: str | None) -> bool:
+        expected = cfg.admin_token.strip()
+        if not expected or not token:
+            return False
+        return hmac.compare_digest(token.strip(), expected)
+
+    def require_admin_token_or_demo(
+        x_ogk_admin_token: Annotated[str | None, Header(alias="X-OGK-Admin-Token")] = None,
+    ) -> None:
+        if cfg.demo_mode or _admin_token_valid(x_ogk_admin_token):
+            return
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=(
+                "Thao tác này chỉ dành cho phụ huynh/quản trị viên "
+                "(cần header X-OGK-Admin-Token hợp lệ)."
+            ),
+        )
+
+    def require_demo_mode() -> None:
+        if not cfg.demo_mode:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=(
+                    "Công cụ mô phỏng đã bị tắt (OGK_DEMO_MODE=false). "
+                    "Chỉ bật trong phòng lab, không bật trên máy thật của trẻ."
+                ),
+            )
+
     @app.get("/health")
     def health() -> dict[str, Any]:
         return {
@@ -265,6 +300,7 @@ def create_agent_local_app(
             graceExpired=grace.grace_expired,
             bufferedEventCount=local_store.count_unsynced_events(),
             paired=bool(state.get("access_token")),
+            demoMode=bool(cfg.demo_mode),
             deviceId=str(state.get("device_id") or policy.deviceId),
             childId=str(state.get("child_id") or getattr(policy, "childId", "") or ""),
             serverUrl=cfg.server_url,
@@ -483,7 +519,21 @@ def create_agent_local_app(
         "/api/v1/agent/enroll",
         dependencies=[Depends(require_loopback_and_local_token)],
     )
-    async def trigger_enrollment(payload: AgentLocalEnrollRequest) -> dict[str, Any]:
+    async def trigger_enrollment(
+        payload: AgentLocalEnrollRequest,
+        x_ogk_admin_token: Annotated[str | None, Header(alias="X-OGK-Admin-Token")] = None,
+    ) -> dict[str, Any]:
+        # Lần ghép đầu tiên: phụ huynh ngồi trước máy, dùng token cấp trẻ là đủ.
+        # Máy ĐÃ ghép rồi: ghép lại sang server khác = gỡ quản lý → cần token quản trị.
+        already_paired = bool(local_store.get_state_row().get("access_token"))
+        if already_paired and not (cfg.demo_mode or _admin_token_valid(x_ogk_admin_token)):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=(
+                    "Máy này đã được ghép đôi. Muốn ghép lại cần header "
+                    "X-OGK-Admin-Token của phụ huynh/quản trị viên."
+                ),
+            )
         code = payload.code.strip().upper()
         if len(code) != 8:
             raise HTTPException(
@@ -566,7 +616,10 @@ def create_agent_local_app(
 
     @app.post(
         "/api/v1/agent/demo/simulate",
-        dependencies=[Depends(require_loopback_and_local_token)],
+        dependencies=[
+            Depends(require_loopback_and_local_token),
+            Depends(require_demo_mode),
+        ],
     )
     async def simulate_demo(payload: dict[str, Any]) -> dict[str, Any]:
         action = str(payload.get("action") or "")
@@ -636,7 +689,10 @@ def create_agent_local_app(
 
     @app.post(
         "/api/v1/agent/enforcement/restore",
-        dependencies=[Depends(require_loopback_and_local_token)],
+        dependencies=[
+            Depends(require_loopback_and_local_token),
+            Depends(require_admin_token_or_demo),
+        ],
     )
     def restore_agent_system_enforcement() -> dict[str, Any]:
         enforcer = SystemDnsAndDohEnforcer(cfg.resolved_db_path.parent)
@@ -695,7 +751,10 @@ def create_agent_local_app(
 
     @app.post(
         "/api/v1/agent/wipe",
-        dependencies=[Depends(require_loopback_and_local_token)],
+        dependencies=[
+            Depends(require_loopback_and_local_token),
+            Depends(require_admin_token_or_demo),
+        ],
     )
     def wipe_agent_local_cache() -> dict[str, Any]:
         stats = local_store.wipe_child_data()

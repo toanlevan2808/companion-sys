@@ -2,10 +2,14 @@ param(
     [string]$ServerUrl = "https://127.0.0.1:8443",
     [int]$AgentPort = 17890,
     [string]$LocalToken = "ogk-local-dev-token",
+    # Token cap phu huynh (tat loc, xoa du lieu, ghep lai). De trong = khoa cac thao tac do.
+    [string]$AdminToken = "",
     [string]$PairCode = "",
     [string]$DeviceName = $env:COMPUTERNAME,
     [switch]$WithUi,
-    [switch]$StrictSsl
+    [switch]$StrictSsl,
+    # Chi dung trong phong lab: hien cong cu "Mo phong kich ban kiem thu" tren man hinh tre
+    [switch]$DemoMode
 )
 
 $ErrorActionPreference = "Stop"
@@ -34,12 +38,16 @@ $env:OGK_AGENT_PORT = "$AgentPort"
 $env:OGK_LOCAL_TOKEN = $LocalToken
 $env:OGK_AGENT_SERVER_URL = $ServerUrl
 $env:OGK_VERIFY_SSL = $(if ($StrictSsl) { "true" } else { "false" })
+$env:OGK_ADMIN_TOKEN = $AdminToken
+$env:OGK_DEMO_MODE = $(if ($DemoMode) { "true" } else { "false" })
 
 Write-Host ""
 Write-Host "------------------------------------------------------------" -ForegroundColor DarkCyan
 Write-Host " OGK-Agent Local HTTP : http://127.0.0.1:$AgentPort" -ForegroundColor Green
 Write-Host " X-OGK-Local-Token    : $LocalToken" -ForegroundColor White
 Write-Host " Ket noi OGK-Server   : $ServerUrl" -ForegroundColor Green
+Write-Host " Token quan tri       : $(if ($AdminToken) { 'DA DAT (khong in ra)' } else { 'TRONG -> khoa tat loc/xoa du lieu/ghep lai' })" -ForegroundColor White
+Write-Host " Che do demo (lab)    : $(if ($DemoMode) { 'BAT - chi dung de trinh dien' } else { 'TAT' })" -ForegroundColor $(if ($DemoMode) { 'Yellow' } else { 'Green' })
 Write-Host "------------------------------------------------------------" -ForegroundColor DarkCyan
 Write-Host ""
 

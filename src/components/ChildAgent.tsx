@@ -1649,8 +1649,10 @@ export function ChildAgent({
               </button>
             </div>
 
-            {/* Collapsible Demo Verification Drawer */}
-            {status && (
+            {/* Collapsible Demo Verification Drawer — CHỈ hiện khi agent chạy OGK_DEMO_MODE=true.
+                Trên máy thật của trẻ, khung này bị ẩn và endpoint /agent/demo/simulate trả 403,
+                để trẻ không thể tự bấm đặt lại số phút còn lại. */}
+            {status?.demoMode && (
               <div className="rounded-xl border border-[#DCE8EB] bg-[#F8FAFC] overflow-hidden">
                 <button
                   type="button"

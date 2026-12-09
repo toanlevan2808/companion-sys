@@ -452,6 +452,8 @@ class AgentStatusResponseSchema(BaseModel):
     graceExpired: bool = False
     bufferedEventCount: int = 0
     paired: bool = False
+    # True chỉ khi agent chạy với OGK_DEMO_MODE=true (phòng lab) → UI mới hiện công cụ mô phỏng
+    demoMode: bool = False
     deviceId: str = "pc-phong-hoc"
     childId: str = ""
     serverUrl: str = ""

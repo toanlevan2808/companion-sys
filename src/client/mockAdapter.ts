@@ -863,6 +863,8 @@ export class OgkMockAdapter {
       reports: structuredClone(this.state.reports ?? null),
       auditLogs: structuredClone(this.state.auditLogs ?? []),
       paired: true,
+      // Chế độ Mock là dữ liệu giả để xem thử → luôn cho hiện công cụ mô phỏng
+      demoMode: true,
       deviceId: this.state.deviceId ?? 'pc-phong-hoc',
       childId: this.state.childId ?? 'child-an',
       policyVersion: this.state.policyVersion ?? 1,
