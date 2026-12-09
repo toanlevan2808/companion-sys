@@ -223,7 +223,8 @@ def test_parent_block_reasons_and_durations_sync_to_agent_ui(
         },
     )
     assert web_resp.status_code == 200
-    social = next(c for c in web_resp.json() if c["id"] == "web-social")
+    # Server chuẩn hóa id kiểu cũ "web-social" thành id chuẩn "social" (6 nhóm)
+    social = next(c for c in web_resp.json() if c["id"] in ("social", "web-social"))
     assert social["reason"] == "Chỉ mở mạng xã hội sau 19:00 cùng bố mẹ."
 
     policy = PolicyBundleSchema(

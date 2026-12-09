@@ -235,7 +235,8 @@ def test_5_anti_clock_tampering_rollback_3_hours_preserves_quota_and_logs_event(
     assert r_tamper["used_minutes_today"] >= 9
 
     pending = agent_store.fetch_pending_events(limit=20)
-    assert any(ev.eventType == "clock_tamper_detected" for ev in pending)
+    # fetch_pending_events trả về danh sách cặp (idempotencyKey, sự kiện)
+    assert any(ev.eventType == "clock_tamper_detected" for _key, ev in pending)
 
     # Continuing +50s locks on time despite OS clock staying 3h behind
     r_lock = agent_store.advance_usage_tick(

@@ -44,7 +44,9 @@ async def test_unpaired_agent_starts_uvicorn_without_starving_event_loop(
         finally:
             worker.stop()
 
-    runtime_task = asyncio.create_task(
+    # asyncio.gather() trả về một Future, không phải coroutine, nên phải dùng
+    # ensure_future (create_task chỉ nhận coroutine -> TypeError).
+    runtime_task = asyncio.ensure_future(
         asyncio.gather(_serve_http(), worker.run_background_loops())
     )
     try:

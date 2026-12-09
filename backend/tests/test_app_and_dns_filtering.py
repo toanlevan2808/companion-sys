@@ -199,20 +199,33 @@ class TestSha256AppControlAndDialog(unittest.TestCase):
             assert sha is not None
 
             fake_proc = _FakeProcess(pid=4242, name="game.exe", exe=str(renamed_path))
+            # Lược đồ hiện tại bắt buộc thêm các trường hồ sơ/thiết bị và
+            # AppRuleSchema bắt buộc verification + iconType.
+            from ogk_shared.schemas import AgeTierId, utc_iso
+
             policy = PolicyBundleSchema(
                 deviceId="dev-test",
                 childName="Minh Anh",
+                childAge=10,
+                deviceName="PC-Test",
+                consentDate="03/12/2026",
+                ageTier=AgeTierId.AGE_9_11,
                 policyVersion=1,
-                profileTier="9-11",
-                profileLabel="9–11 tuổi",
                 dailyLimitMinutes=90,
+                bonusMinutes=0,
+                entertainmentRemaining=60,
+                limitPausedToday=False,
+                safeSearchEnabled=True,
+                updatedAt=utc_iso(),
                 apps=[
                     AppRuleSchema(
                         id="app-notepad",
                         name="Notepad",
+                        verification="Xác minh bằng SHA-256",
                         category="Học tập",
                         scheduleText="Cả ngày",
                         enabled=False,
+                        iconType="math",
                         executableNames=["notepad.exe"],
                         sha256Hashes=[sha],
                         blockReason="Tạm khóa Notepad để kiểm thử SHA-256.",

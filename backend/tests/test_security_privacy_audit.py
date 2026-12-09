@@ -212,7 +212,9 @@ class SecurityPrivacyOfflineUnitTests(unittest.TestCase):
         encrypted = encrypt_sensitive_field(secret_text, key, prefer_dpapi=False)
         self.assertIsNotNone(encrypted)
         assert encrypted is not None
-        self.assertTrue(encrypted.startswith("aes256gcm:"))
+        from ogk_shared.crypto_utils import AES_GCM_PREFIX
+
+        self.assertTrue(encrypted.startswith(AES_GCM_PREFIX))
         self.assertNotIn(secret_text, encrypted)
         self.assertEqual(decrypt_sensitive_field(encrypted, key), secret_text)
 
@@ -280,7 +282,8 @@ class SecurityPrivacyIntegrationTests(unittest.TestCase):
                     h for h in set_cookie_headers if h.startswith("ogk_session=")
                 )
                 self.assertIn("HttpOnly", session_cookie_hdr)
-                self.assertIn("SameSite=lax", session_cookie_hdr.lower())
+                # Header đã đổi sang chữ thường nên chuỗi cần tìm cũng phải viết thường
+                self.assertIn("samesite=lax", session_cookie_hdr.lower())
                 self.assertIn("Max-Age=43200", session_cookie_hdr)
 
                 csrf_token = login_json["csrfToken"]
@@ -342,7 +345,7 @@ class SecurityPrivacyIntegrationTests(unittest.TestCase):
         )
         from ogk_server.security import hash_password
         from ogk_server.services import purge_expired_server_records
-        from ogk_shared.schemas import utc_now
+        from ogk_shared.schemas import utc_iso, utc_now
 
         tmpdir, cfg, dbm, _app, client = self._create_test_env()
         try:
@@ -426,13 +429,15 @@ class SecurityPrivacyIntegrationTests(unittest.TestCase):
                 # Agent pushes strict 7-field activity events via batch sync
                 agent_headers = {"Authorization": f"Bearer {paired['accessToken']}"}
                 batch_resp = client.post(
-                    f"/api/v1/devices/{dev_id}/sync/batch",
+                    "/api/v1/agent-sync/events/batch",
                     headers=agent_headers,
+                    # BatchSyncRequest bắt buộc deviceId; ActivityEventSchema chỉ nhận đúng
+                    # 7 trường (extra="forbid") nên không được gửi kèm idempotencyKey.
                     json={
+                        "deviceId": dev_id,
                         "events": [],
                         "activityEvents": [
                             {
-                                "idempotencyKey": "act-test-1",
                                 "ts": utc_now().isoformat(),
                                 "device_id": dev_id,
                                 "child_id": child_b_id,
@@ -458,22 +463,26 @@ class SecurityPrivacyIntegrationTests(unittest.TestCase):
                     self.assertEqual(ev_row.subject, "olm.vn")
 
                 # Update daily quota -> verify HMAC signature & audit log actorIp + old/new
-                quota_resp = client.patch(
+                # Endpoint thật là PUT; body bắt buộc ageTier, hạn mức tách
+                # thành weekdayLimitMinutes/weekendLimitMinutes.
+                quota_resp = client.put(
                     f"/api/v1/devices/{dev_id}/age-profile",
                     headers=p1_headers,
                     json={
+                        "ageTier": "6-8",
                         "childName": "Bình",
                         "childAge": 8,
-                        "dailyLimitMinutes": 75,
+                        "weekdayLimitMinutes": 75,
                     },
                 )
                 self.assertEqual(quota_resp.status_code, 200)
                 snap = quota_resp.json()
-                self.assertEqual(snap["dailyLimitMinutes"], 75)
+                self.assertEqual(snap["weekdayLimitMinutes"], 75)
                 self.assertTrue(snap["policySignature"])
 
+                # Agent lấy chính sách qua /agent-sync/policy (không phải /devices/{id}/policy).
                 policy_resp = client.get(
-                    f"/api/v1/devices/{dev_id}/policy",
+                    "/api/v1/agent-sync/policy",
                     headers=agent_headers,
                 )
                 self.assertEqual(policy_resp.status_code, 200)
@@ -515,10 +524,10 @@ class SecurityPrivacyIntegrationTests(unittest.TestCase):
                     200,
                 )
                 self.assertEqual(
-                    client.patch(
+                    client.put(
                         f"/api/v1/devices/{dev_id}/age-profile",
                         headers=cv_headers,
-                        json={"dailyLimitMinutes": 240},
+                        json={"ageTier": "6-8", "weekdayLimitMinutes": 240},
                     ).status_code,
                     403,
                 )
@@ -576,7 +585,7 @@ class SecurityPrivacyIntegrationTests(unittest.TestCase):
                         idempotency_key="old-retention-ev",
                         device_id=dev_id,
                         child_id=child_b_id,
-                        ts=utc_now() - timedelta(days=95),
+                        ts=utc_iso(utc_now() - timedelta(days=95)),
                         type="domain_query",
                         subject="olm.vn",
                         duration_sec=0,
@@ -585,7 +594,7 @@ class SecurityPrivacyIntegrationTests(unittest.TestCase):
                     db.add(old_ev)
                     db.commit()
                     purged = purge_expired_server_records(db, retention_days=90)
-                    self.assertGreaterEqual(purged["activityEventsDeleted"], 1)
+                    self.assertGreaterEqual(purged["deletedActivityEvents"], 1)
 
                 # Revoking device removes access immediately and blocks token refresh
                 rev_resp = client.delete(
@@ -594,7 +603,7 @@ class SecurityPrivacyIntegrationTests(unittest.TestCase):
                 self.assertEqual(rev_resp.status_code, 200)
                 self.assertEqual(
                     client.get(
-                        f"/api/v1/devices/{dev_id}/policy", headers=agent_headers
+                        "/api/v1/agent-sync/policy", headers=agent_headers
                     ).status_code,
                     401,
                 )
