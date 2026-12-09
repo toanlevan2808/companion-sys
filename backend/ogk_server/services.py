@@ -333,7 +333,7 @@ def build_weekly_usage_and_reports(
             TopDomainItemSchema(
                 id=f"dom-{idx + 1}",
                 domain=sld,
-                category=classified.category_name,
+                category=classified["categoryName"],
                 queryCount=counts["queries"],
                 blockedCount=counts["blocked"],
             )
