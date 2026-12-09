@@ -306,8 +306,15 @@ class LocalDnsProxyServer:
         upstream_resolver: UpstreamResolver | None = None,
         on_blocked_domain: Callable[[dict[str, Any]], None] | None = None,
         on_domain_query: Callable[[dict[str, Any]], None] | None = None,
+        listen_ipv6: bool = False,
     ) -> None:
         self.host = validate_loopback_dns_host(host)
+        # Lỗi 5: Windows hỏi DNS qua CẢ IPv4 lẫn IPv6. Nếu proxy chỉ nghe 127.0.0.1 thì
+        # máy chủ DNS IPv6 do router cấp vẫn trả lời -> lọc web bị lách. Nghe thêm [::1]:53.
+        self.listen_ipv6 = bool(listen_ipv6)
+        self.ipv6_listening: bool = False
+        self._udp_transport6: asyncio.DatagramTransport | None = None
+        self._tcp_server6: asyncio.AbstractServer | None = None
         self.port = int(port)
         self.upstream_host = upstream_host
         self.upstream_port = int(upstream_port)
@@ -343,6 +350,7 @@ class LocalDnsProxyServer:
             "blockedQueries": self.blocked_queries,
             "safesearchRewrites": self.safesearch_rewrites,
             "dohBlockedQueries": self.doh_blocked_queries,
+            "ipv6Listening": self.ipv6_listening,
             "systemEnforcement": self.system_enforcement_status,
             "recentEvents": list(self.recent_events),
         }
@@ -789,6 +797,8 @@ class LocalDnsProxyServer:
                 self.host,
                 self.bound_port,
             )
+            if self.listen_ipv6:
+                await self._start_ipv6_listener(_DnsUdpProtocol)
         except OSError as exc:
             self.running = False
             self.bind_error = str(exc)
@@ -825,8 +835,40 @@ class LocalDnsProxyServer:
             except Exception:
                 pass
 
+    async def _start_ipv6_listener(self, protocol_factory) -> None:
+        loop = asyncio.get_running_loop()
+        try:
+            transport6, _ = await loop.create_datagram_endpoint(
+                protocol_factory,
+                local_addr=("::1", self.bound_port),
+                family=socket.AF_INET6,
+            )
+            self._udp_transport6 = transport6  # type: ignore[assignment]
+            self._tcp_server6 = await asyncio.start_server(
+                self._handle_tcp_client,
+                host="::1",
+                port=self.bound_port,
+                family=socket.AF_INET6,
+            )
+            self.ipv6_listening = True
+            logger.info("Local DNS proxy cũng nghe trên [::1]:%s (IPv6)", self.bound_port)
+        except OSError as exc:
+            self.ipv6_listening = False
+            if self._udp_transport6 is not None:
+                self._udp_transport6.close()
+                self._udp_transport6 = None
+            logger.warning("Không mở được DNS proxy IPv6 [::1]:%s (%s)", self.bound_port, exc)
+
     async def stop(self) -> None:
         self.running = False
+        self.ipv6_listening = False
+        if self._udp_transport6 is not None:
+            self._udp_transport6.close()
+            self._udp_transport6 = None
+        if self._tcp_server6 is not None:
+            self._tcp_server6.close()
+            await self._tcp_server6.wait_closed()
+            self._tcp_server6 = None
         if self._udp_transport is not None:
             self._udp_transport.close()
             self._udp_transport = None

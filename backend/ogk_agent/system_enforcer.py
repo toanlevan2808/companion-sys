@@ -154,13 +154,17 @@ $adapters = Get-NetAdapter | Where-Object { $_.Status -eq 'Up' -and $_.HardwareI
 $backup = @()
 $updated = @()
 foreach ($ad in $adapters) {
-    $cfg = Get-DnsClientServerAddress -InterfaceIndex $ad.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue
+    $cfg4 = Get-DnsClientServerAddress -InterfaceIndex $ad.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue
+    $cfg6 = Get-DnsClientServerAddress -InterfaceIndex $ad.ifIndex -AddressFamily IPv6 -ErrorAction SilentlyContinue
     $backup += @{
         ifIndex = $ad.ifIndex
         name = $ad.Name
-        servers = @($cfg.ServerAddresses)
+        servers = @($cfg4.ServerAddresses)
+        servers6 = @($cfg6.ServerAddresses)
     }
-    Set-DnsClientServerAddress -InterfaceIndex $ad.ifIndex -ServerAddresses @('127.0.0.1')
+    # Loi 5: dat CA IPv4 lan IPv6 ve proxy cuc bo. Truoc day chi dat IPv4 -> may chu DNS
+    # IPv6 do router cap van tra loi, tre vao duoc trang bi chan.
+    Set-DnsClientServerAddress -InterfaceIndex $ad.ifIndex -ServerAddresses @('127.0.0.1', '::1')
     $updated += $ad.Name
 }
 ipconfig /flushdns | Out-Null
@@ -180,7 +184,7 @@ ipconfig /flushdns | Out-Null
             updated_names = [str(n) for n in (data.get("updated") or [])]
             status.adaptersUpdated = updated_names
             status.systemDnsEnforced = len(updated_names) > 0
-            status.dnsServerConfigured = "127.0.0.1"
+            status.dnsServerConfigured = "127.0.0.1, ::1"
         except Exception as exc:
             status.lastError = f"Lỗi cấu hình DNS Windows: {exc}"
             return
@@ -217,14 +221,19 @@ Set-ItemProperty -Path $ff -Name 'Locked' -Value 1 -Type DWord
                 entries = json.loads(backup_file.read_text(encoding="utf-8"))
                 for item in entries:
                     if_idx = int(item.get("ifIndex") or 0)
-                    servers = [str(s) for s in (item.get("servers") or []) if str(s).strip() and str(s) != "127.0.0.1"]
+                    servers = [
+                        str(s)
+                        for s in (item.get("servers") or [])
+                        if str(s).strip() and str(s) not in ("127.0.0.1", "::1")
+                    ]
                     if if_idx <= 0:
                         continue
+                    # Đưa cả IPv4 lẫn IPv6 về tự động trước (DNS IPv6 thường do router cấp),
+                    # rồi mới đặt lại danh sách IPv4 cũ nếu trước đó có.
+                    cmd = f"Set-DnsClientServerAddress -InterfaceIndex {if_idx} -ResetServerAddresses"
                     if servers:
                         addr_expr = ",".join(f"'{s}'" for s in servers)
-                        cmd = f"Set-DnsClientServerAddress -InterfaceIndex {if_idx} -ServerAddresses @({addr_expr})"
-                    else:
-                        cmd = f"Set-DnsClientServerAddress -InterfaceIndex {if_idx} -ResetServerAddresses"
+                        cmd += f"; Set-DnsClientServerAddress -InterfaceIndex {if_idx} -ServerAddresses @({addr_expr})"
                     _run_powershell(cmd)
                 backup_file.unlink(missing_ok=True)
             else:

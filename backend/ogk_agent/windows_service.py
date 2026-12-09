@@ -102,6 +102,7 @@ def _create_dns_proxy(store: AgentLocalStore, settings) -> LocalDnsProxyServer:
         policy_provider=lambda: build_dns_policy_from_store(store, settings),
         on_blocked_domain=_on_blocked_domain,
         on_domain_query=_on_domain_query,
+        listen_ipv6=bool(settings.dns_listen_ipv6),
     )
 
 

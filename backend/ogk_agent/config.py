@@ -104,6 +104,8 @@ class AgentSettings(BaseSettings):
     dns_enabled: bool = Field(default=True, alias="OGK_DNS_ENABLED")
     dns_host: str = Field(default="127.0.0.1", alias="OGK_DNS_HOST")
     dns_port: int = Field(default=53, alias="OGK_DNS_PORT")
+    # Lỗi 5: nghe thêm [::1]:53 và đặt DNS IPv6 của card mạng về ::1 để không lách qua IPv6
+    dns_listen_ipv6: bool = Field(default=True, alias="OGK_DNS_LISTEN_IPV6")
     upstream_dns: str = Field(default="8.8.8.8", alias="OGK_UPSTREAM_DNS")
     upstream_dns_port: int = Field(default=53, alias="OGK_UPSTREAM_DNS_PORT")
     dns_block_mode: str = Field(default="nxdomain", alias="OGK_DNS_BLOCK_MODE")

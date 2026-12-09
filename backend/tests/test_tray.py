@@ -219,3 +219,50 @@ def test_tray_heartbeat_endpoint_updates_status(
         assert hb.status_code == 200
         after = client.get("/api/v1/agent/status", headers=headers).json()
         assert after["trayConnected"] is True
+
+
+# ---------------------------------------------------------------- NT4: chặn web không giả lỗi mạng
+def _dns_event(domain: str, ts: str, category: str = "Mạng xã hội", cat_id: str = "social") -> dict[str, Any]:
+    return {
+        "timestamp": ts,
+        "domain": domain,
+        "qtype": "A",
+        "action": "block",
+        "categoryId": cat_id,
+        "categoryName": category,
+    }
+
+
+def test_web_block_explained_with_reason_not_network_error() -> None:
+    c = TrayController()
+    c.step(_status(dnsStats={"recentEvents": []}), now=0.0)  # khay vừa mở
+    ev = _dns_event("www.facebook.com", "2026-12-09T13:00:01Z")
+    d = c.step(_status(dnsStats={"recentEvents": [ev]}), now=1.0)
+    joined = " ".join(f"{t} {m}" for t, m in d.notifications)
+    assert "facebook.com" in joined
+    assert "Mạng xã hội" in joined
+    assert "không phải lỗi mạng" in joined
+
+
+def test_web_block_notifications_are_throttled_per_site() -> None:
+    c = TrayController()
+    c.step(_status(dnsStats={"recentEvents": []}), now=0.0)
+    e1 = _dns_event("www.tiktok.com", "t1")
+    e2 = _dns_event("m.tiktok.com", "t2")
+    d1 = c.step(_status(dnsStats={"recentEvents": [e1]}), now=1.0)
+    d2 = c.step(_status(dnsStats={"recentEvents": [e2, e1]}), now=5.0)
+    e3 = _dns_event("www.tiktok.com", "t3")
+    d3 = c.step(_status(dnsStats={"recentEvents": [e3, e2, e1]}), now=70.0)
+    assert len(d1.notifications) == 1
+    assert d2.notifications == []  # cùng trang, trong 60 giây -> không báo dồn dập
+    assert len(d3.notifications) == 1
+
+
+def test_old_blocks_and_doh_are_not_notified() -> None:
+    c = TrayController()
+    old = _dns_event("roblox.com", "old", "Trò chơi", "games")
+    first = c.step(_status(dnsStats={"recentEvents": [old]}), now=0.0)
+    assert not any("roblox" in t for t, _m in first.notifications)
+    doh = _dns_event("dns.google", "t9", "Điểm cuối DoH", "doh")
+    d = c.step(_status(dnsStats={"recentEvents": [doh, old]}), now=1.0)
+    assert d.notifications == []

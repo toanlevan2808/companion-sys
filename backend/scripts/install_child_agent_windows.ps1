@@ -105,6 +105,11 @@ Write-Host "[OGK] Da dang ky Scheduled Task 'OGK-Tray' (bieu tuong khay cho moi 
 Push-Location $BackendDir
 try {
     & $PythonExe -m ogk_agent.windows_service --startup auto install
+    # Service Recovery Options cua SCM (de bai muc 2.2): neu dich vu bi dung/sap bat thuong,
+    # Windows tu khoi dong lai sau 5 giay (2 lan dau) va 30 giay (cac lan sau); dem lai sau 1 ngay.
+    & sc.exe failure OGKAgentService reset= 86400 actions= restart/5000/restart/5000/restart/30000 | Out-Null
+    # Ap dung ca khi dich vu thoat voi ma loi (khong chi khi crash)
+    & sc.exe failureflag OGKAgentService 1 | Out-Null
     & $PythonExe -m ogk_agent.windows_service start
 } finally {
     Pop-Location

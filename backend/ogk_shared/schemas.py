@@ -212,6 +212,7 @@ class DnsProxyStatsSchema(BaseModel):
     blockedQueries: int = 0
     safesearchRewrites: int = 0
     dohBlockedQueries: int = 0
+    ipv6Listening: bool = False
     systemEnforcement: dict[str, Any] = Field(default_factory=dict)
     recentEvents: list[dict[str, Any]] = Field(default_factory=list)
 

@@ -2,5 +2,5 @@
   "name": "Người Bạn Đồng Hành",
   "description": "Ứng dụng kiểm soát máy tính cho trẻ em theo hướng minh bạch và đồng thuận giữa phụ huynh và con.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }

@@ -75,6 +75,12 @@ class TrayController:
         self._last_lock_at: float | None = None
         self._seen_popups: set[str] = set()
         self._was_offline = False
+        # NT4 cho web: nhớ lần cuối đã báo cho từng tên miền để không báo dồn dập
+        # (trình duyệt hỏi DNS cùng một trang nhiều lần liên tiếp).
+        self._seen_dns_events: set[str] = set()
+        self._domain_last_notified: dict[str, float] = {}
+        self._dns_primed = False
+        self.domain_cooldown_seconds = 60.0
 
     @staticmethod
     def _should_lock(status: dict[str, Any]) -> bool:
@@ -117,6 +123,10 @@ class TrayController:
                     f"Lý do từ bố mẹ: {popup.get('reason') or 'theo thỏa thuận gia đình'}",
                 )
             )
+
+        # NT4 (web): DNS chỉ trả "không tìm thấy" nên trình duyệt trông như lỗi mạng.
+        # Khay báo rõ: trang nào bị chặn, thuộc nhóm nào, do luật của bố mẹ.
+        notes.extend(self._web_block_notes(status, now))
 
         # F1: cảnh báo 10 / 5 / 1 phút và ân hạn (mỗi mốc báo 1 lần)
         level = status.get("activeWarningLevel")
@@ -175,6 +185,50 @@ class TrayController:
             notifications=notes,
             lock_now=lock_now,
         )
+
+
+    @staticmethod
+    def _short_domain(domain: str) -> str:
+        parts = [p for p in domain.strip(".").lower().split(".") if p]
+        if len(parts) >= 3 and parts[-2] in ("com", "edu", "gov", "net", "org") and len(parts[-1]) == 2:
+            return ".".join(parts[-3:])  # vd: abc.com.vn
+        return ".".join(parts[-2:]) if len(parts) >= 2 else domain
+
+    def _web_block_notes(self, status: dict[str, Any], now: float) -> list[tuple[str, str]]:
+        events = (status.get("dnsStats") or {}).get("recentEvents") or []
+        notes: list[tuple[str, str]] = []
+        fresh: list[dict[str, Any]] = []
+        for ev in events:
+            key = f"{ev.get('timestamp')}|{ev.get('domain')}|{ev.get('qtype')}"
+            if key in self._seen_dns_events:
+                continue
+            self._seen_dns_events.add(key)
+            fresh.append(ev)
+        if len(self._seen_dns_events) > 500:
+            self._seen_dns_events = set(list(self._seen_dns_events)[-200:])
+        if not self._dns_primed:
+            # Lần đầu khay mở: các lần chặn cũ đã xảy ra trước đó -> không báo lại.
+            self._dns_primed = True
+            return notes
+        for ev in reversed(fresh):  # recentEvents mới nhất đứng đầu -> báo theo thứ tự thời gian
+            if ev.get("action") != "block":
+                continue
+            if ev.get("categoryId") == "doh" or ev.get("dohBypassDetected"):
+                continue  # trình duyệt tự gọi DoH ngầm, không phải trẻ mở trang -> không làm phiền
+            site = self._short_domain(str(ev.get("domain") or ""))
+            last = self._domain_last_notified.get(site)
+            if last is not None and now - last < self.domain_cooldown_seconds:
+                continue
+            self._domain_last_notified[site] = now
+            notes.append(
+                (
+                    f"Trang {site} đang bị chặn",
+                    f"Lý do: thuộc nhóm “{ev.get('categoryName') or 'chưa phân loại'}” theo luật bố mẹ đặt "
+                    "cho máy này — không phải lỗi mạng. Nếu cần cho việc học, con bấm biểu tượng khay "
+                    "→ 'Hôm nay em đã dùng gì' → 'Xin mở trang'.",
+                )
+            )
+        return notes
 
 
 # ----------------------------------------------------------------------
