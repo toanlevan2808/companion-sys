@@ -484,6 +484,14 @@ class AgentStatusResponseSchema(BaseModel):
     policySignature: str = ""
     signatureValid: bool = True
     visibleIndicatorActive: bool = True
+    # Biểu tượng khay đang gửi nhịp tim tới agent (NT1)
+    trayConnected: bool = False
+    trayMode: str = "off"
+
+
+class TrayHeartbeatBody(BaseModel):
+    indicatorVisible: bool = True
+    pid: int | None = None
 
 
 # === Parent Auth & Enrollment ===

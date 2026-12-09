@@ -78,6 +78,17 @@ class AgentSettings(BaseSettings):
     require_visible_indicator: bool = Field(
         default=True, alias="OGK_REQUIRE_VISIBLE_INDICATOR"
     )
+    # Biểu tượng khay (Tray UI) — NT1/F5 của đề.
+    #   auto    : Windows chạy run-local -> agent tự bật tray; Windows Service -> tray do
+    #             Scheduled Task "OGK-Tray" bật; Mac/Linux -> tắt.
+    #   spawn | external | off : ép một chế độ cụ thể.
+    tray_mode: str = Field(default="auto", alias="OGK_TRAY_MODE")
+    tray_startup_timeout_sec: int = Field(
+        default=90, alias="OGK_TRAY_STARTUP_TIMEOUT"
+    )
+    child_ui_url: str = Field(
+        default="http://localhost:3000", alias="OGK_CHILD_UI_URL"
+    )
     enforce_process_kill: bool = Field(
         default=True, alias="OGK_ENFORCE_PROCESS_KILL"
     )

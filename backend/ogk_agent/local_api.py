@@ -49,10 +49,12 @@ from ogk_shared.schemas import (
     OgkStateSnapshotSchema,
     SubmitChildRequestBody,
     TaskRewardSchema,
+    TrayHeartbeatBody,
     utc_iso,
     utc_now,
 )
 from ogk_shared.win_asyncio import install_windows_proactor_exception_filter
+from ogk_agent.tray_presence import TrayPresence
 
 AGE_TIER_LABELS: dict[AgeTierId, str] = {
     AgeTierId.AGE_6_8: "Chặt chẽ (6–8 tuổi)",
@@ -66,8 +68,11 @@ def create_agent_local_app(
     store: AgentLocalStore | None = None,
     sync_worker: AgentSyncWorker | None = None,
     dns_proxy: LocalDnsProxyServer | None = None,
+    tray_presence: TrayPresence | None = None,
+    tray_mode: str = "off",
 ) -> FastAPI:
     cfg = settings or get_agent_settings()
+    presence = tray_presence or TrayPresence()
     local_store = store or AgentLocalStore(cfg.resolved_db_path)
     proxy = dns_proxy or LocalDnsProxyServer(
         host=cfg.resolved_dns_host,
@@ -328,7 +333,19 @@ def create_agent_local_app(
             policySignature=str(getattr(policy, "policySignature", "") or ""),
             signatureValid=bool(state.get("policy_signature_valid", 1)),
             visibleIndicatorActive=bool(cfg.require_visible_indicator),
+            trayConnected=presence.connected(),
+            trayMode=tray_mode,
         )
+
+    @app.post(
+        "/api/v1/agent/tray/heartbeat",
+        dependencies=[Depends(require_loopback_and_local_token)],
+    )
+    def tray_heartbeat(body: TrayHeartbeatBody) -> dict[str, Any]:
+        # Nhịp tim từ biểu tượng khay (NT1). Chỉ để agent biết icon có đang hiện;
+        # KHÔNG có quyền tắt luật nên trẻ gọi giả cũng không gỡ được gì.
+        presence.record(body.indicatorVisible, body.pid)
+        return {"ok": True, "trayConnected": presence.connected()}
 
     @app.get(
         "/api/v1/agent/state",

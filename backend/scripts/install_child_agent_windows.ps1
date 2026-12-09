@@ -14,7 +14,8 @@ param(
     [string]$ChildUsername = "",
     # Token cap phu huynh cho cac thao tac lam yeu luat (tat loc DNS, xoa du lieu, ghep lai).
     # De trong -> script tu sinh ngau nhien 32 byte va in ra MOT lan de phu huynh cat giu.
-    [string]$AdminToken = ""
+    [string]$AdminToken = "",
+    [string]$ChildUiUrl = "http://localhost:3000"
 )
 
 $ErrorActionPreference = "Stop"
@@ -56,6 +57,8 @@ OGK_DEMO_MODE=false
 OGK_AGENT_SERVER_URL=$ServerUrl
 OGK_SERVER_CERT_SHA256=$ServerCertSha256
 OGK_REQUIRE_VISIBLE_INDICATOR=true
+OGK_TRAY_MODE=external
+OGK_CHILD_UI_URL=$ChildUiUrl
 OGK_RETENTION_DAYS=90
 OGK_ENFORCE_PROCESS_KILL=true
 OGK_NATIVE_BLOCK_POPUP=true
@@ -72,6 +75,32 @@ OGK_DNS_BLOCK_MODE=nxdomain
 # .env chua OGK_ADMIN_TOKEN -> chi SYSTEM va Administrators doc duoc (truoc day co "Users:R",
 # khien tai khoan cua tre doc duoc token va tu goi API tat loc).
 & icacls $envPath /inheritance:r /grant:r "SYSTEM:F" "Administrators:F" | Out-Null
+
+# --- Bieu tuong khay (NT1): Service chay o "session 0" khong co man hinh, nen bieu tuong
+# phai la chuong trinh rieng chay trong phien dang nhap cua tre. Dung Scheduled Task:
+# tu bat khi bat ky ai dang nhap va tu bat lai neu bi tat.
+$TrayDir = Join-Path $env:ProgramData "OGK-Tray"
+New-Item -ItemType Directory -Path $TrayDir -Force | Out-Null
+$TrayConfig = Join-Path $TrayDir "tray.json"
+# Chi chua token CAP TRE (xem trang thai, xin them gio) -> cho phep nhom Users doc.
+# Token quan tri KHONG nam o day.
+@{ OGK_LOCAL_TOKEN = $LocalToken; OGK_AGENT_PORT = "17890"; OGK_CHILD_UI_URL = $ChildUiUrl } |
+    ConvertTo-Json | Set-Content -Path $TrayConfig -Encoding UTF8
+& icacls $TrayDir /inheritance:r /grant:r "SYSTEM:(OI)(CI)F" "Administrators:(OI)(CI)F" "Users:(OI)(CI)RX" | Out-Null
+
+$PythonW = Join-Path (Split-Path $PythonExe) "pythonw.exe"
+if (-not (Test-Path $PythonW)) { $PythonW = $PythonExe }
+& $PythonExe -m pip install "pystray>=0.19.5" "Pillow>=10.0.0" | Out-Null
+
+$TrayAction = New-ScheduledTaskAction -Execute $PythonW `
+    -Argument "-m ogk_agent.tray_app --config `"$TrayConfig`"" -WorkingDirectory $BackendDir
+$TrayTrigger = New-ScheduledTaskTrigger -AtLogOn
+$TrayPrincipal = New-ScheduledTaskPrincipal -GroupId "S-1-5-32-545" -RunLevel Limited   # BUILTIN\Users
+$TraySettings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+    -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1)
+Register-ScheduledTask -TaskName "OGK-Tray" -Action $TrayAction -Trigger $TrayTrigger `
+    -Principal $TrayPrincipal -Settings $TraySettings -Force | Out-Null
+Write-Host "[OGK] Da dang ky Scheduled Task 'OGK-Tray' (bieu tuong khay cho moi tai khoan dang nhap)." -ForegroundColor Green
 
 Push-Location $BackendDir
 try {

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import sys
 import threading
 
@@ -14,6 +15,12 @@ from ogk_agent.local_store import AgentLocalStore, new_idempotency_key
 from ogk_agent.process_monitor import scan_and_enforce_processes  # noqa: F401
 from ogk_agent.sync_worker import AgentSyncWorker, build_dns_policy_from_store
 from ogk_agent.system_enforcer import SystemDnsAndDohEnforcer
+from ogk_agent.tray_presence import (
+    TrayIndicatorUnavailable,
+    TrayPresence,
+    resolve_tray_mode,
+    supervise_tray,
+)
 from ogk_shared.activity_events import extract_second_level_domain
 from ogk_shared.schemas import TelemetryEventInput, utc_iso
 from ogk_shared.win_asyncio import (
@@ -108,8 +115,15 @@ async def _run_agent_runtime() -> None:
     )
     dns_proxy = _create_dns_proxy(store, settings)
     worker = AgentSyncWorker(store, settings, dns_proxy=dns_proxy)
+    tray_presence = TrayPresence()
+    tray_mode = resolve_tray_mode(settings.tray_mode, running_as_service=False)
     app = create_agent_local_app(
-        settings=settings, store=store, sync_worker=worker, dns_proxy=dns_proxy
+        settings=settings,
+        store=store,
+        sync_worker=worker,
+        dns_proxy=dns_proxy,
+        tray_presence=tray_presence,
+        tray_mode=tray_mode,
     )
 
     enforcer = SystemDnsAndDohEnforcer(settings.resolved_db_path.parent)
@@ -142,16 +156,31 @@ async def _run_agent_runtime() -> None:
             worker.stop()
 
     try:
+        _export_tray_env(settings)
         await asyncio.gather(
             _serve_http(),
             worker.run_background_loops(),
+            supervise_tray(
+                tray_presence,
+                mode=tray_mode,
+                require_visible=bool(settings.require_visible_indicator),
+                startup_timeout_sec=float(settings.tray_startup_timeout_sec),
+            ),
         )
     finally:
         worker.stop()
+        server.should_exit = True
         if dns_proxy.system_enforcement_status.get("systemDnsEnforced"):
             enforcer.restore()
         await dns_proxy.stop()
         store.close()
+
+
+def _export_tray_env(settings) -> None:
+    """Truyền cấu hình cần thiết cho tiến trình tray do agent bật (chế độ spawn)."""
+    os.environ.setdefault("OGK_LOCAL_TOKEN", settings.local_token)
+    os.environ.setdefault("OGK_AGENT_PORT", str(settings.port))
+    os.environ.setdefault("OGK_CHILD_UI_URL", settings.child_ui_url)
 
 
 def run_foreground() -> None:
@@ -164,6 +193,9 @@ def run_foreground() -> None:
         asyncio.run(_run_agent_runtime())
     except KeyboardInterrupt:
         pass
+    except TrayIndicatorUnavailable as exc:
+        logger.error("%s", exc)
+        raise SystemExit(str(exc)) from None
 
 
 if sys.platform == "win32":
@@ -213,11 +245,17 @@ if sys.platform == "win32":
             )
             self._dns_proxy = _create_dns_proxy(store, settings)
             self._worker = AgentSyncWorker(store, settings, dns_proxy=self._dns_proxy)
+            tray_presence = TrayPresence()
+            # Service chạy ở session 0 (không có màn hình) -> tray do Scheduled Task
+            # "OGK-Tray" bật trong phiên của trẻ; service chỉ theo dõi nhịp tim.
+            tray_mode = resolve_tray_mode(settings.tray_mode, running_as_service=True)
             app = create_agent_local_app(
                 settings=settings,
                 store=store,
                 sync_worker=self._worker,
                 dns_proxy=self._dns_proxy,
+                tray_presence=tray_presence,
+                tray_mode=tray_mode,
             )
             config = uvicorn.Config(
                 app,
@@ -256,9 +294,17 @@ if sys.platform == "win32":
                     await asyncio.gather(
                         _serve_service_http(),
                         self._worker.run_background_loops(),
+                        supervise_tray(
+                            tray_presence,
+                            mode=tray_mode,
+                            require_visible=bool(settings.require_visible_indicator),
+                            startup_timeout_sec=float(settings.tray_startup_timeout_sec),
+                        ),
                     )
                 finally:
                     self._worker.stop()
+                    if self._uvicorn_server is not None:
+                        self._uvicorn_server.should_exit = True
                     if (
                         self._dns_proxy is not None
                         and self._dns_proxy.system_enforcement_status.get("systemDnsEnforced")
@@ -273,6 +319,9 @@ if sys.platform == "win32":
                 install_windows_proactor_exception_filter(self._loop)
                 try:
                     self._loop.run_until_complete(_service_main())
+                except TrayIndicatorUnavailable as exc:
+                    servicemanager.LogErrorMsg(str(exc))
+                    win32event.SetEvent(self.hWaitStop)  # tự dừng dịch vụ
                 finally:
                     self._loop.close()
                     store.close()

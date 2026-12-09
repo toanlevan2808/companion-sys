@@ -9,7 +9,9 @@ param(
     [switch]$WithUi,
     [switch]$StrictSsl,
     # Chi dung trong phong lab: hien cong cu "Mo phong kich ban kiem thu" tren man hinh tre
-    [switch]$DemoMode
+    [switch]$DemoMode,
+    # Dia chi giao dien "Hom nay em da dung gi" ma bieu tuong khay se mo
+    [string]$ChildUiUrl = "http://localhost:3000"
 )
 
 $ErrorActionPreference = "Stop"
@@ -28,6 +30,13 @@ if (-not (Test-Path $PythonExe)) {
     & $PythonExe -m pip install -r (Join-Path $BackendDir "requirements.txt")
 }
 
+# Thu vien cho bieu tuong khay (pystray + Pillow). Cai bo sung neu venv cu chua co.
+& $PythonExe -c "import pystray, PIL" 2>$null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "[+] Cai thu vien bieu tuong khay (pystray, Pillow)..." -ForegroundColor Yellow
+    & $PythonExe -m pip install "pystray>=0.19.5" "Pillow>=10.0.0"
+}
+
 $EnvFile = Join-Path $BackendDir ".env"
 if (-not (Test-Path $EnvFile)) {
     Copy-Item (Join-Path $BackendDir ".env.example") $EnvFile
@@ -40,6 +49,8 @@ $env:OGK_AGENT_SERVER_URL = $ServerUrl
 $env:OGK_VERIFY_SSL = $(if ($StrictSsl) { "true" } else { "false" })
 $env:OGK_ADMIN_TOKEN = $AdminToken
 $env:OGK_DEMO_MODE = $(if ($DemoMode) { "true" } else { "false" })
+$env:OGK_CHILD_UI_URL = $ChildUiUrl
+$env:OGK_TRAY_MODE = "spawn"
 
 Write-Host ""
 Write-Host "------------------------------------------------------------" -ForegroundColor DarkCyan
@@ -48,6 +59,7 @@ Write-Host " X-OGK-Local-Token    : $LocalToken" -ForegroundColor White
 Write-Host " Ket noi OGK-Server   : $ServerUrl" -ForegroundColor Green
 Write-Host " Token quan tri       : $(if ($AdminToken) { 'DA DAT (khong in ra)' } else { 'TRONG -> khoa tat loc/xoa du lieu/ghep lai' })" -ForegroundColor White
 Write-Host " Che do demo (lab)    : $(if ($DemoMode) { 'BAT - chi dung de trinh dien' } else { 'TAT' })" -ForegroundColor $(if ($DemoMode) { 'Yellow' } else { 'Green' })
+Write-Host " Bieu tuong khay      : tu bat cung agent (goc phai thanh Taskbar, co the nam trong dau ^)" -ForegroundColor Green
 Write-Host "------------------------------------------------------------" -ForegroundColor DarkCyan
 Write-Host ""
 
