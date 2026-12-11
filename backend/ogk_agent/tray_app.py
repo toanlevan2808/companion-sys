@@ -194,6 +194,23 @@ class TrayController:
             return ".".join(parts[-3:])  # vd: abc.com.vn
         return ".".join(parts[-2:]) if len(parts) >= 2 else domain
 
+    # Nhóm mà trẻ chủ động mở (bị chặn vì luật của bố mẹ) -> luôn giải thích.
+    CHILD_FACING_CATEGORIES = frozenset({"social", "games", "entertainment", "inappropriate"})
+
+    @classmethod
+    def _looks_like_child_visit(cls, ev: dict[str, Any]) -> bool:
+        """Phân biệt trẻ mở trang với truy vấn chạy ngầm.
+
+        - Tên miền thuộc nhóm mạng xã hội / game / giải trí / không phù hợp: trẻ mở -> báo.
+        - Tên miền "chưa phân loại": hàng trăm truy vấn nền của Windows và ứng dụng rơi vào
+          nhóm này. Chỉ báo khi có dạng www.<tên> — dạng trình duyệt dùng khi trẻ gõ địa chỉ.
+        """
+        cat = str(ev.get("categoryId") or "")
+        if cat in cls.CHILD_FACING_CATEGORIES:
+            return True
+        domain = str(ev.get("domain") or "").lower()
+        return cat == "uncategorized" and domain.startswith("www.")
+
     def _web_block_notes(self, status: dict[str, Any], now: float) -> list[tuple[str, str]]:
         events = (status.get("dnsStats") or {}).get("recentEvents") or []
         notes: list[tuple[str, str]] = []
@@ -215,6 +232,8 @@ class TrayController:
                 continue
             if ev.get("categoryId") == "doh" or ev.get("dohBypassDetected"):
                 continue  # trình duyệt tự gọi DoH ngầm, không phải trẻ mở trang -> không làm phiền
+            if not self._looks_like_child_visit(ev):
+                continue  # truy vấn nền của Windows/ứng dụng -> chặn im lặng, không làm phiền trẻ
             site = self._short_domain(str(ev.get("domain") or ""))
             last = self._domain_last_notified.get(site)
             if last is not None and now - last < self.domain_cooldown_seconds:

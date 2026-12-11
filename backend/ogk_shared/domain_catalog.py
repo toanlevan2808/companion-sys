@@ -498,6 +498,56 @@ SAFESEARCH_RECORDS: dict[str, SafeSearchTarget] = {
 }
 
 
+# Dịch vụ HỆ THỐNG mà Windows/trình duyệt cần để hoạt động (cập nhật, đăng nhập,
+# kiểm tra kết nối mạng, kiểm tra chứng chỉ TLS, CDN tải bản vá). Ở chế độ 6–11 tuổi,
+# mọi tên miền chưa phân loại bị chặn; nếu không miễn trừ các miền này thì Windows báo
+# "No Internet", không cập nhật được và agent hiện thông báo chặn liên tục.
+# Chỉ gồm hạ tầng kỹ thuật — KHÔNG có mạng xã hội, video, game hay trang tin.
+SYSTEM_SERVICE_DOMAINS: frozenset[str] = frozenset(
+    {
+        # Windows, Microsoft account, Windows Update, Store, Defender
+        "microsoft.com",
+        "windows.com",
+        "windows.net",
+        "windowsupdate.com",
+        "microsoftonline.com",
+        "live.com",
+        "msauth.net",
+        "msftauth.net",
+        "msecnd.net",
+        "msedge.net",
+        "azureedge.net",
+        "azurefd.net",
+        "trafficmanager.net",
+        "footprintdns.com",
+        # Kiểm tra "có Internet không" của Windows (NCSI)
+        "msftconnecttest.com",
+        "msftncsi.com",
+        # CDN dùng để tải bản cập nhật
+        "akamai.net",
+        "akamaiedge.net",
+        "akamaized.net",
+        "edgekey.net",
+        "edgesuite.net",
+        # Kiểm tra thu hồi chứng chỉ TLS (OCSP/CRL) — cần cho HTTPS an toàn
+        "digicert.com",
+        "lencr.org",
+        "globalsign.com",
+        "sectigo.com",
+        "pki.goog",
+        # Hạ tầng của Chrome/Google (tài nguyên tĩnh, cập nhật trình duyệt)
+        "gstatic.com",
+        "googleapis.com",
+        "gvt1.com",
+        "gvt2.com",
+    }
+)
+
+
+def is_system_service_domain(domain: str) -> bool:
+    return any(cand in SYSTEM_SERVICE_DOMAINS for cand in iter_domain_hierarchy(domain))
+
+
 def normalize_domain(domain: str) -> str:
     cleaned = (domain or "").strip().lower().rstrip(".")
     if "://" in cleaned:
@@ -575,6 +625,21 @@ def classify_domain(
             "blocked": False,
             "protectedException": True,
             "reason": "Miễn trừ an toàn/giáo dục luôn được mở.",
+        }
+
+    # 1b. Dịch vụ hệ thống của Windows/trình duyệt: luôn cho phép, không tính là "web của trẻ"
+    if is_system_service_domain(norm):
+        return {
+            "domain": norm,
+            "matchedRuleDomain": norm,
+            "subdomainInherited": False,
+            "categoryId": "uncategorized",
+            "categoryName": "Dịch vụ hệ thống",
+            "policy": "allow",
+            "blocked": False,
+            "protectedException": False,
+            "systemService": True,
+            "reason": "Dịch vụ hệ thống của Windows/trình duyệt — luôn cho phép để máy hoạt động.",
         }
 
     # 2. Custom explicit allow/block domain lists (with full subdomain support)

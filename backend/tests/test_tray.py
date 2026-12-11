@@ -266,3 +266,18 @@ def test_old_blocks_and_doh_are_not_notified() -> None:
     doh = _dns_event("dns.google", "t9", "Điểm cuối DoH", "doh")
     d = c.step(_status(dnsStats={"recentEvents": [doh, old]}), now=1.0)
     assert d.notifications == []
+
+
+def test_background_uncategorized_queries_do_not_spam_child() -> None:
+    # Windows/ứng dụng hỏi DNS ngầm hàng trăm lần: không được hiện thông báo cho trẻ
+    c = TrayController()
+    c.step(_status(dnsStats={"recentEvents": []}), now=0.0)
+    bg = [
+        _dns_event("telemetry.some-app.io", "b1", "Chưa phân loại", "uncategorized"),
+        _dns_event("api.weather-widget.net", "b2", "Chưa phân loại", "uncategorized"),
+    ]
+    d = c.step(_status(dnsStats={"recentEvents": bg}), now=1.0)
+    assert d.notifications == []
+    typed = _dns_event("www.trang-la.vn", "b3", "Chưa phân loại", "uncategorized")
+    d2 = c.step(_status(dnsStats={"recentEvents": [typed, *bg]}), now=2.0)
+    assert len(d2.notifications) == 1  # trẻ gõ địa chỉ trang lạ -> vẫn được giải thích

@@ -94,3 +94,30 @@ def test_service_recovery_configured_in_installer() -> None:
     script = (ROOT / "backend/scripts/install_child_agent_windows.ps1").read_text(encoding="utf-8")
     assert "sc.exe failure OGKAgentService" in script
     assert "restart/5000" in script
+
+
+def test_windows_system_services_are_never_blocked_but_lookalikes_are() -> None:
+    from ogk_shared.domain_catalog import classify_domain
+
+    for domain in (
+        "www.msftconnecttest.com",  # Windows kiểm tra "có Internet không"
+        "ctldl.windowsupdate.com",  # Windows Update
+        "login.live.com",  # đăng nhập tài khoản Microsoft
+        "ocsp.digicert.com",  # kiểm tra chứng chỉ HTTPS
+    ):
+        result = classify_domain(domain, age_tier="6-8")
+        assert result["blocked"] is False, domain
+        assert result.get("systemService") is True, domain
+    # Tên miền giả mạo đội lốt Microsoft vẫn bị chặn
+    assert classify_domain("microsoft.com.evil.example", age_tier="6-8")["blocked"] is True
+    assert classify_domain("facebook.com", age_tier="9-11")["blocked"] is True
+
+
+def test_system_allowlist_keeps_dns_benchmark_passing() -> None:
+    from ogk_agent.dns_proxy import DnsPolicyConfig, LocalDnsProxyServer
+
+    for tier in ("6-8", "9-11"):
+        proxy = LocalDnsProxyServer(policy_provider=lambda t=tier: DnsPolicyConfig(age_tier=t))
+        report = proxy.run_benchmark()
+        assert report["blockRatePercent"] >= 95.0
+        assert report["eduFalsePositives"] == 0
