@@ -245,6 +245,45 @@ def test_5_anti_clock_tampering_rollback_3_hours_preserves_quota_and_logs_event(
     assert r_lock["quota_locked"] is True
 
 
+def test_5b_one_clock_change_is_counted_once_not_every_tick(
+    agent_store: AgentLocalStore,
+) -> None:
+    """Phát hiện khi kiểm thử thật: lùi đồng hồ 1 lần mà bộ đếm nhảy lên 96 (mỗi giây +1)."""
+    agent_store.save_policy(_make_bundle(weekday_limit=120, weekend_limit=120))
+    t0 = datetime(2026, 12, 3, 16, 0, 0, tzinfo=timezone.utc)  # cùng mốc với test_5
+    agent_store.advance_usage_tick(60, now=t0, mono_now=1000.0, apply_grace=False)
+
+    # Trẻ lùi đồng hồ Windows 3 giờ (1 lần), rồi để nguyên như vậy thêm 30 giây
+    t_back = t0 - timedelta(hours=3)
+    first = agent_store.advance_usage_tick(2, now=t_back, mono_now=1002.0, apply_grace=False)
+    assert first["clock_tampered"] is True
+    assert first["clock_tamper_count"] == 1
+    for i in range(1, 16):
+        r = agent_store.advance_usage_tick(
+            2, now=t_back + timedelta(seconds=2 * i), mono_now=1002.0 + 2 * i, apply_grace=False
+        )
+        assert r["clock_tampered"] is False  # đồng hồ vẫn lệch nhưng đã biết -> không đếm lại
+    assert r["clock_tamper_count"] == 1
+    tamper_events = [
+        ev for _k, ev in agent_store.fetch_pending_events(limit=200)
+        if ev.eventType == "clock_tamper_detected"
+    ]
+    assert len(tamper_events) == 1  # phụ huynh chỉ nhận 1 cảnh báo, không bị dội
+
+    # Bật lại "Set time automatically": đồng hồ nhảy về đúng giờ -> đếm thêm đúng 1 lần
+    t_fixed = t0 + timedelta(seconds=34)
+    back = agent_store.advance_usage_tick(2, now=t_fixed, mono_now=1034.0, apply_grace=False)
+    assert back["clock_tampered"] is True
+    assert back["clock_tamper_count"] == 2
+    after = agent_store.advance_usage_tick(
+        2, now=t_fixed + timedelta(seconds=2), mono_now=1036.0, apply_grace=False
+    )
+    assert after["clock_tampered"] is False
+    assert after["clock_tamper_count"] == 2
+    # Thời gian dùng máy không bị "ăn gian": vẫn tăng đều theo đồng hồ đơn điệu
+    assert after["active_seconds_today"] >= 60 + 2 * 18
+
+
 def test_6_independent_per_category_budgets_study_unlimited_game_45m(
     agent_store: AgentLocalStore,
 ) -> None:

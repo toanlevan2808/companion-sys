@@ -240,6 +240,7 @@ class AgentLocalStore:
                     warned_levels_json TEXT NOT NULL DEFAULT '[]',
                     last_wall_epoch REAL NOT NULL DEFAULT 0,
                     last_monotonic_sec REAL NOT NULL DEFAULT 0,
+                    clock_offset_sec REAL NOT NULL DEFAULT 0,
                     clock_tamper_count INTEGER NOT NULL DEFAULT 0,
                     last_tamper_message TEXT NULL,
                     category_seconds_json TEXT NOT NULL DEFAULT '{}',
@@ -306,6 +307,7 @@ class AgentLocalStore:
                 ("warned_levels_json", "TEXT NOT NULL DEFAULT '[]'"),
                 ("last_wall_epoch", "REAL NOT NULL DEFAULT 0"),
                 ("last_monotonic_sec", "REAL NOT NULL DEFAULT 0"),
+                ("clock_offset_sec", "REAL NOT NULL DEFAULT 0"),
                 ("clock_tamper_count", "INTEGER NOT NULL DEFAULT 0"),
                 ("last_tamper_message", "TEXT NULL"),
                 ("category_seconds_json", "TEXT NOT NULL DEFAULT '{}'"),
@@ -915,13 +917,18 @@ class AgentLocalStore:
             last_mono = float(state.get("last_monotonic_sec") or 0.0)
             tamper_count = int(state.get("clock_tamper_count") or 0)
             last_tamper_msg = state.get("last_tamper_message")
+            # Độ lệch đã biết giữa giờ đáng tin và đồng hồ Windows (vd. trẻ lùi 3 giờ
+            # -> offset = +10800). Cộng bù vào mỗi lần so sánh để MỘT lần chỉnh giờ
+            # chỉ bị đếm MỘT lần (trước đây mỗi giây lại đếm thêm 1 và gửi thêm 1 sự kiện).
+            clock_offset = float(state.get("clock_offset_sec") or 0.0)
+            adjusted_epoch = current_epoch + clock_offset
 
             clock_tampered = False
             tamper_jump_seconds = 0
-            trusted_epoch = current_epoch
+            trusted_epoch = adjusted_epoch
 
             if last_wall_epoch > 0:
-                wall_delta = current_epoch - last_wall_epoch
+                wall_delta = adjusted_epoch - last_wall_epoch
                 if wall_delta < -30:
                     clock_tampered = True
                     tamper_jump_seconds = int(round(wall_delta))
@@ -948,10 +955,11 @@ class AgentLocalStore:
             today_str = local_now.strftime("%Y-%m-%d")
 
             if clock_tampered:
+                clock_offset = trusted_epoch - current_epoch
                 if stored_date:
                     today_str = stored_date
                 tamper_count += 1
-                direction = "lùi" if tamper_jump_seconds < 0 else "chỉnh lệch"
+                direction = "lùi" if tamper_jump_seconds < 0 else "tiến"
                 abs_mins = max(1, abs(tamper_jump_seconds) // 60)
                 hours_part = abs_mins // 60
                 rem_mins = abs_mins % 60
@@ -1269,7 +1277,7 @@ class AgentLocalStore:
                 SET used_minutes_today = ?, active_seconds_today = ?, usage_date = ?,
                     quota_locked = ?, schedule_locked = ?, grace_remaining_seconds = ?,
                     active_warning_level = ?, warned_levels_json = ?,
-                    last_wall_epoch = ?, last_monotonic_sec = ?,
+                    last_wall_epoch = ?, last_monotonic_sec = ?, clock_offset_sec = ?,
                     clock_tamper_count = ?, last_tamper_message = ?,
                     category_seconds_json = ?, active_category = ?,
                     is_idle_paused = ?, policy_json = ?, updated_at = ?
@@ -1286,6 +1294,7 @@ class AgentLocalStore:
                     json.dumps(warned_levels),
                     next_wall_epoch,
                     next_mono,
+                    clock_offset,
                     tamper_count,
                     last_tamper_msg,
                     json.dumps(cat_seconds, ensure_ascii=False),
