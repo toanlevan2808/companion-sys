@@ -10,7 +10,20 @@ Hệ thống kiểm soát máy tính cho trẻ theo triết lý **minh bạch & 
 
 > 📘 **Tài liệu chi tiết luồng Quản lý Thời gian Sử dụng (7 yêu cầu cốt lõi):** Xem [`README_SCREEN_TIME.md`](./README_SCREEN_TIME.md) để hiểu rõ luồng hoạt động của hạn mức ngày thường/cuối tuần, ma trận lịch tuần 7×48 (`≤5s`), đếm giờ thực loại bỏ idle `>5p`, cảnh báo `10/5/1p` + ân hạn `60s`, chống lùi đồng hồ `-3h`, ngân sách độc lập theo nhóm ứng dụng và cơ chế thưởng giờ theo nhiệm vụ.
 >
-> 🛡️ **Tài liệu chi tiết luồng Lọc & Kiểm soát Ứng dụng/Website theo Độ tuổi (5 yêu cầu cốt lõi):** Xem [`README_CONTENT_FILTERING.md`](./README_CONTENT_FILTERING.md) để hiểu rõ kiểm soát tiến trình theo tên + **mã băm SHA-256** (chống đổi tên tệp thực thi), cửa sổ giải thích không im lặng, **DNS Proxy cục bộ `127.0.0.1:53`**, bảng phân loại **6 nhóm (230 mục an toàn)** cho trẻ 6–11 tuổi, cưỡng chế **SafeSearch (`CNAME` + `A`)**, và bộ kiểm thử an toàn `50/20` tên miền (tuyệt đối không sử dụng tên miền người lớn).
+> 🛡️ **Tài liệu chi tiết luồng Lọc & Kiểm soát Ứng dụng/Website theo Độ tuổi (5 yêu cầu cốt lõi):** Xem [`README_CONTENT_FILTERING.md`](./README_CONTENT_FILTERING.md) để hiểu rõ kiểm soát tiến trình theo tên + **mã băm SHA-256** (chống đổi tên tệp thực thi), cửa sổ giải thích không im lặng, **DNS Proxy cục bộ `127.0.0.1:53`**, bảng phân loại **6 nhóm (251 mục an toàn, xuất ra [`docs/bang-phan-loai-ten-mien.csv`](./docs/bang-phan-loai-ten-mien.csv))** cho trẻ 6–11 tuổi, cưỡng chế **SafeSearch (`CNAME` + `A`)**, và bộ kiểm thử an toàn `50/20` tên miền (tuyệt đối không sử dụng tên miền người lớn).
+
+---
+
+## 0. Chạy nhanh (khuyên dùng)
+
+| Máy | Lệnh | Ghi chú |
+|---|---|---|
+| **Máy phụ huynh** (Mac/Linux) | `./scripts/start-parent.sh` | Tự tạo chứng chỉ TLS theo IP hiện tại, chạy `OGK-Server` (HTTPS `8443`) + giao diện React (`3000`). Lần đầu mở `https://127.0.0.1:8443/health` để chấp nhận chứng chỉ |
+| **Máy của trẻ** (Windows, PowerShell **Administrator**) | `.\scripts\start-child-agent.ps1 -ServerUrl "https://<IP-may-phu-huynh>:8443" -PairCode "<MA-8-KY-TU>" -ChildUiUrl "http://<IP-may-phu-huynh>:3000"` | Lần đầu cần `-PairCode`; các lần sau bỏ đi. Agent tự bật **biểu tượng khay** |
+| Máy của trẻ bị mất mạng do agent tắt đột ngột | `powershell -ExecutionPolicy Bypass -File .\scripts\khoi-phuc-mang.ps1` | Đưa DNS IPv4 + IPv6 về tự động, bỏ chính sách DoH của trình duyệt |
+| Kiểm thử | `cd backend && pytest -q` | **93 test** |
+
+Cài thật dưới dạng Windows Service (không có cửa sổ console): `backend/scripts/install_child_agent_windows.ps1` — tạo token cục bộ + **token quản trị** ngẫu nhiên, ACL thư mục, Service Recovery của SCM và Scheduled Task `OGK-Tray`.
 
 ---
 
@@ -34,8 +47,20 @@ Hệ thống kiểm soát máy tính cho trẻ theo triết lý **minh bạch & 
 |  - Nút "Xin thêm giờ"             |    (Loopback-only 127.0.0.1)          |  - SQLite WAL (ProgramData)        |
 +-----------------------------------+                                       |  - psutil process monitor          |
                                                                             |  - Fail-open sau OFFLINE_GRACE_DAYS|
+                                                                            |  - DNS proxy 127.0.0.1:53 + [::1]:53|
+                                                                            +-----------------+------------------+
+                                                                                              ^
+                                                     HTTP 127.0.0.1:17890 (status + nhịp tim) |
+                                                                                              v
+                                                                            +------------------------------------+
+                                                                            |  OGK Tray (phiên đăng nhập của trẻ)|
+                                                                            |  - Biểu tượng khay luôn hiển thị   |
+                                                                            |  - LockWorkStation() khi khóa máy  |
+                                                                            |  - Cảnh báo 10/5/1p, lý do bị chặn |
                                                                             +------------------------------------+
 ```
+
+> Vì sao cần **OGK Tray** riêng: Windows Service chạy dưới `SYSTEM` ở *session 0* — không có màn hình, nên không thể hiện biểu tượng, thông báo hay khóa màn hình của trẻ. Tray chạy dưới quyền của chính tài khoản trẻ, nói chuyện với agent qua `127.0.0.1` kèm token (đúng mục 2.1–2.2 của đề). Agent tự bật lại tray nếu bị tắt, và **tự dừng** nếu lúc khởi động không hiển thị được biểu tượng (không có chế độ ẩn).
 
 ---
 
@@ -71,7 +96,7 @@ Hệ thống kiểm soát máy tính cho trẻ theo triết lý **minh bạch & 
 2. **Agent gửi mã kèm `device_fingerprint`**:
    - `POST /api/v1/enrollment/pair`
    - Body: `{ "code": "K9M4P7Q2", "deviceFingerprint": "...", "deviceName": "PC-Phòng-học", "osVersion": "Windows 11" }`
-   - Server kiểm tra: tồn tại (404), chưa dùng (409), chưa quá 10 phút (410). Hợp lệ -> cấp `deviceId`, `accessToken` JWT ngắn hạn (`30m`) và `refreshToken` dài hạn (`30 ngày`).
+   - Server kiểm tra: tồn tại (404), chưa dùng (409), chưa quá 10 phút (410). Hợp lệ -> cấp `deviceId`, `accessToken` JWT ngắn hạn (`15 phút`) và `refreshToken` dài hạn (`30 ngày`).
 3. **Làm mới token (Refresh Token Rotation)**:
    - `POST /api/v1/enrollment/refresh` với `{ "deviceId": "...", "refreshToken": "..." }`.
    - Token cũ bị thu hồi ngay sau khi cấp cặp token mới (chống replay).
@@ -103,6 +128,8 @@ Hệ thống kiểm soát máy tính cho trẻ theo triết lý **minh bạch & 
   - `GET /api/v1/agent/state` -> `OgkStateSnapshot`
   - `POST /api/v1/agent/requests` -> lưu cục bộ và chuyển lên `OGK-Server` (hoặc đệm khi mất mạng)
   - `POST /api/v1/agent/notices/{noticeId}/ack` -> xác nhận đóng thông báo từ phụ huynh
+  - `POST /api/v1/agent/tray/heartbeat` -> nhịp tim của biểu tượng khay
+- **Tách quyền cục bộ**: token cục bộ chỉ đủ để *xem* và *xin*. Các thao tác làm yếu luật (`enforcement/restore`, `agent/wipe`, ghép đôi lại) cần thêm header **`X-OGK-Admin-Token`**; công cụ mô phỏng `demo/simulate` bị tắt trừ khi `OGK_DEMO_MODE=true` (chỉ dùng trong phòng lab).
 
 ### F. Bảng ánh xạ chức năng A–G trên giao diện React
 | Mã | Chức năng trên React UI | Endpoint Backend (`OGK-Server` / `OGK-Agent`) |
@@ -189,7 +216,7 @@ export interface AgentStatusResponse {
 - `backend/ogk_server/config.py` — Cấu hình `ServerSettings`.
 - `backend/ogk_server/database.py` — Kết nối SQLAlchemy + SQLite bật `PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON;`.
 - `backend/ogk_server/models.py` — ORM models (`ParentUser`, `EnrollmentCode`, `Device`, `DeviceRefreshToken`, `DeviceAppRule`, `DeviceWebCategory`, `ChildRequestModel`, `RemoteCommandModel`, `UsageEventModel` với unique constraint `idempotency_key`, `AuditLogModel`).
-- `backend/ogk_server/security.py` — Hash mật khẩu PBKDF2-SHA256, sinh mã ghép đôi 8 ký tự, cấp & xác thực JWT.
+- `backend/ogk_server/security.py` — Hash mật khẩu Argon2id (dự phòng scrypt), sinh mã ghép đôi 8 ký tự, cấp & xác thực JWT.
 - `backend/ogk_server/seed.py` — Khởi tạo dữ liệu mẫu (`phuhuynh@ogk.local`, thiết bị `pc-phong-hoc`) khớp với dữ liệu ban đầu trên React UI.
 - `backend/ogk_server/ws_hub.py` — Quản lý WebSocket `/ws` (Parent UI) và `/ws/agent/{device_id}` (đẩy lệnh khẩn `< 5s` + chờ ACK).
 - `backend/ogk_server/services.py` — Xử lý snapshot, policy bundle, áp dụng lệnh khẩn, audit log, và `ingest_telemetry_batch` chống trùng `idempotency_key`.
@@ -202,7 +229,11 @@ export interface AgentStatusResponse {
 - `backend/ogk_agent/process_monitor.py` — Quét tiến trình chạy thật bằng `psutil`, sinh `device_fingerprint`, tạo projection cho Agent UI.
 - `backend/ogk_agent/sync_worker.py` — Vòng lặp ghép đôi, làm mới token, heartbeat 60s, tải `/policy` khi lệch version, batch sync idempotent, và lắng nghe WebSocket lệnh khẩn.
 - `backend/ogk_agent/local_api.py` — Local HTTP API chỉ bind `127.0.0.1` xác thực `X-OGK-Local-Token`.
-- `backend/ogk_agent/windows_service.py` — Dịch vụ Windows `pywin32` chạy dưới tài khoản `SYSTEM` (`OGKAgentService`) và chế độ chạy trực tiếp `run-local`.
+- `backend/ogk_agent/windows_service.py` — Dịch vụ Windows `pywin32` chạy dưới tài khoản `SYSTEM` (`OGKAgentService`) và chế độ chạy trực tiếp `run-local` (tự tắt QuickEdit của console; Ctrl+C luôn trả DNS về như cũ).
+- `backend/ogk_agent/tray_app.py` — Biểu tượng khay (pystray): khóa máy thật bằng `LockWorkStation`, cảnh báo, giải thích lý do chặn app/web, nút "Xin thêm giờ".
+- `backend/ogk_agent/tray_presence.py` — Theo dõi nhịp tim của khay, tự bật lại khay, tự dừng agent nếu không hiển thị được biểu tượng.
+- `backend/ogk_agent/dns_proxy.py` — DNS proxy cục bộ (IPv4 `127.0.0.1:53` + IPv6 `[::1]:53`), SafeSearch, chặn DoH, bài đo `50/20`.
+- `backend/ogk_agent/system_enforcer.py` — Trỏ DNS **cả IPv4 lẫn IPv6** của card mạng về proxy, tắt DoH trên trình duyệt, khôi phục khi dừng.
 
 ### Kiểm thử tự động (`/backend/tests/`)
 - `backend/tests/conftest.py` — Fixture SQLite WAL tách biệt cho Server & Agent.
@@ -211,6 +242,11 @@ export interface AgentStatusResponse {
 - `backend/tests/test_websocket_commands.py` — Test lệnh khẩn `lock_now`, `unlock`, `add_minutes_15` qua WebSocket live `< 5s` kèm ACK và đẩy sự kiện về Parent UI.
 - `backend/tests/test_offline_idempotency_and_grace.py` — Test đệm sự kiện offline, batch sync trùng `idempotency_key` không cộng đúp, và cơ chế `fail-open` sau `N = 3` ngày + đồng bộ audit log khi có mạng lại.
 - `backend/tests/test_local_agent_api.py` — Test `127.0.0.1` + `X-OGK-Local-Token` (`401` khi thiếu/sai token, `200` khi hợp lệ) và lưu yêu cầu xin thêm giờ khi offline.
+- `backend/tests/test_local_privilege_separation.py` — Trẻ không tự mở khóa / xóa dữ liệu / ghép đôi lại được nếu thiếu token quản trị.
+- `backend/tests/test_tray.py` — Biểu tượng khay: khóa thật, cảnh báo 10/5/1p, giải thích chặn web/app, tự bật lại, tự dừng khi không có biểu tượng.
+- `backend/tests/test_ipv6_and_hygiene.py` — DNS qua IPv6, dịch vụ hệ thống không bị chặn, không có SDK bên thứ ba, Service Recovery.
+- `backend/tests/test_robustness_real_world.py` — Các lỗi phát hiện khi kiểm thử thật: Ctrl+C, QuickEdit, lưu cấu hình sau F5.
+- Các bộ còn lại: `test_app_and_dns_filtering.py`, `test_screen_time_management.py`, `test_security_privacy_audit.py`, `test_safety_invariants.py`, `test_parent_auth.py`, `test_profile_consent_and_reports.py`, `test_agent_runtime_startup.py`, `test_dev_cert.py`.
 
 ---
 
@@ -234,17 +270,18 @@ python -m venv .venv
 pip install -r requirements.txt
 cp .env.example .env
 
-# Khởi chạy OGK-Server (FastAPI + Uvicorn)
-uvicorn ogk_server.main:app --host 0.0.0.0 --port 8443 --reload
+# Khởi chạy OGK-Server (FastAPI + Uvicorn) — HTTPS bắt buộc
+uvicorn ogk_server.main:app --host 0.0.0.0 --port 8443 --ssl-keyfile certs/key.pem --ssl-certfile certs/cert.pem
 ```
-*(Nếu chạy HTTPS local bằng mkcert/self-signed cert để nối trực tiếp với trình duyệt, thêm `--ssl-keyfile key.pem --ssl-certfile cert.pem`.)*
+*(Đơn giản nhất là dùng `./scripts/start-parent.sh` ở mục 0: script tự tạo lại chứng chỉ khi IP máy thay đổi.)*
 
 ### C. Chạy `OGK-Agent` trên máy dev (cục bộ `127.0.0.1:17890`)
 ```bash
 cd backend
-# Đặt OGK_LOCAL_TOKEN khớp với token nhập trong giao diện "Máy của Trẻ (Agent)"
-set OGK_LOCAL_TOKEN=your-local-agent-token
+# Đặt OGK_LOCAL_TOKEN khớp với token nhập trong giao diện "Máy của Trẻ (Agent)" (PowerShell)
+$env:OGK_LOCAL_TOKEN = "your-local-agent-token"
 python -m ogk_agent.windows_service run-local
+# Đơn giản hơn: .\scripts\start-child-agent.ps1 (mục 0)
 ```
 
 ### D. Cài đặt & chạy Windows Service dưới quyền `SYSTEM` (`pywin32`)
@@ -316,5 +353,18 @@ Xem chi tiết từng trường dữ liệu tại [`PRIVACY.md`](./PRIVACY.md) v
 5. **Dữ liệu lưu trữ**: Mã hóa trường nhạy cảm bằng AES-256-GCM (kèm DPAPI trên Windows), băm SHA-256 bí mật thiết bị, không hardcode khóa.
 6. **Phân quyền RBAC**: 3 vai trò `parent`, `child-view`, `admin`; kiểm tra quyền sở hữu ngay tại tầng truy vấn DB chống IDOR.
 7. **Đặc quyền cục bộ**: Tài khoản trẻ không nằm trong `Administrators`; ACL thư mục Agent chỉ cho `SYSTEM` và `Administrators` ghi.
-8. **Chống lạm dụng**: Không có chế độ ẩn; nếu không hiển thị được chỉ báo công khai (`OGK_REQUIRE_VISIBLE_INDICATOR=true`), Agent tự dừng dịch vụ.
+8. **Chống lạm dụng**: Không có chế độ ẩn — biểu tượng khay `OGK Tray` luôn hiển thị, không có nút "Thoát"; nếu lúc khởi động không hiển thị được biểu tượng (`OGK_REQUIRE_VISIBLE_INDICATOR=true`), Agent tự dừng dịch vụ. Trẻ tắt biểu tượng thì agent bật lại sau vài giây.
+
+---
+
+## 8. Kiểm thử thực tế trên Windows
+
+Ngoài 93 test tự động, hệ thống đã chạy thật trên 1 máy Mac (phụ huynh) + 1 máy Windows 11 (trẻ). Kết quả và ảnh chụp nằm trong thư mục `bang-chung-kiem-thu/`. Các lỗi **chỉ lộ ra khi chạy thật** và đã được sửa:
+
+| Lỗi phát hiện | Cách sửa |
+|---|---|
+| Danh sách cho phép quên tên miền hệ thống của Windows → Windows bị chặn dịch vụ của chính nó, trẻ bị dội thông báo | Danh sách `SYSTEM_SERVICE_DOMAINS`; chỉ báo khi trẻ thật sự mở trang |
+| Click chuột vào cửa sổ agent (QuickEdit) làm agent treo → mất mạng, ngừng khóa máy | Agent tự tắt QuickEdit khi khởi động |
+| Bấm Ctrl+C nhiều lần cắt ngang bước trả DNS → máy mất mạng | Bỏ qua Ctrl+C khi đang dọn dẹp; lệnh trả DNS chạy ở nhóm tiến trình riêng; script `khoi-phuc-mang.ps1` |
+| Một lần chỉnh đồng hồ bị đếm thành hàng chục cảnh báo | Ghi nhớ độ lệch đồng hồ, mỗi lần chỉnh chỉ đếm 1 lần |
 

@@ -1,0 +1,282 @@
+﻿STT,Tên miền,Nhóm,Mặc định 6–8 tuổi,Mặc định 9–11 tuổi,Mặc định 12–14 tuổi,Ghi chú
+1,khanacademy.org,Giáo dục,Cho phép,Cho phép,Cho phép,Nền tảng học Toán & Khoa học miễn phí
+2,coursera.org,Giáo dục,Cho phép,Cho phép,Cho phép,Khóa học trực tuyến đại học quốc tế
+3,edx.org,Giáo dục,Cho phép,Cho phép,Cho phép,Khóa học mở trực tuyến
+4,mit.edu,Giáo dục,Cho phép,Cho phép,Cho phép,Học liệu mở Viện Công nghệ Massachusetts
+5,ocw.mit.edu,Giáo dục,Cho phép,Cho phép,Cho phép,Tài liệu môn học công khai MIT
+6,scratch.mit.edu,Giáo dục,Cho phép,Cho phép,Cho phép,Lập trình kéo thả cho học sinh
+7,code.org,Giáo dục,Cho phép,Cho phép,Cho phép,Học khoa học máy tính cơ bản
+8,duolingo.com,Giáo dục,Cho phép,Cho phép,Cho phép,Học ngoại ngữ tương tác
+9,wikipedia.org,Giáo dục,Cho phép,Cho phép,Cho phép,Bách khoa toàn thư mở
+10,en.wikipedia.org,Giáo dục,Cho phép,Cho phép,Cho phép,Bách khoa toàn thư tiếng Anh
+11,vi.wikipedia.org,Giáo dục,Cho phép,Cho phép,Cho phép,Bách khoa toàn thư tiếng Việt
+12,moet.gov.vn,Giáo dục,Cho phép,Cho phép,Cho phép,Cổng thông tin Bộ Giáo dục và Đào tạo
+13,hust.edu.vn,Giáo dục,Cho phép,Cho phép,Cho phép,Đại học Bách khoa Hà Nội
+14,vnu.edu.vn,Giáo dục,Cho phép,Cho phép,Cho phép,Đại học Quốc gia Hà Nội
+15,vnedu.vn,Giáo dục,Cho phép,Cho phép,Cho phép,Hệ sinh thái giáo dục số vnEdu
+16,smas.edu.vn,Giáo dục,Cho phép,Cho phép,Cho phép,Hệ thống quản lý học đường SMAS
+17,olm.vn,Giáo dục,Cho phép,Cho phép,Cho phép,Học trực tuyến Toán & Tiếng Việt OLM
+18,vio.edu.vn,Giáo dục,Cho phép,Cho phép,Cho phép,Đấu trường Toán học VioEdu
+19,hocmai.vn,Giáo dục,Cho phép,Cho phép,Cho phép,Nền tảng học trực tuyến HOCMAI
+20,tuyensinh247.com,Giáo dục,Cho phép,Cho phép,Cho phép,Thư viện bài giảng phổ thông
+21,ioe.vn,Giáo dục,Cho phép,Cho phép,Cho phép,Olympic Tiếng Anh trên Internet
+22,violympic.vn,Giáo dục,Cho phép,Cho phép,Cho phép,Cuộc thi Toán và Vật lý Violympic
+23,quizlet.com,Giáo dục,Cho phép,Cho phép,Cho phép,Thẻ ghi nhớ từ vựng & ôn bài
+24,geogebra.org,Giáo dục,Cho phép,Cho phép,Cho phép,Công cụ hình học và đồ thị tương tác
+25,wolframalpha.com,Giáo dục,Cho phép,Cho phép,Cho phép,Máy tính tri thức và giải toán từng bước
+26,brilliant.org,Giáo dục,Cho phép,Cho phép,Cho phép,Luyện tư duy Toán và STEM
+27,ted.com,Giáo dục,Cho phép,Cho phép,Cho phép,Bài diễn thuyết giáo dục TED
+28,ed.ted.com,Giáo dục,Cho phép,Cho phép,Cho phép,Video bài học ngắn TED-Ed
+29,nationalgeographic.com,Giáo dục,Cho phép,Cho phép,Cho phép,Khoa học tự nhiên và địa lý
+30,kids.nationalgeographic.com,Giáo dục,Cho phép,Cho phép,Cho phép,Khoa học tự nhiên cho thiếu nhi
+31,nasa.gov,Giáo dục,Cho phép,Cho phép,Cho phép,Cơ quan Hàng không Vũ trụ NASA
+32,climatekids.nasa.gov,Giáo dục,Cho phép,Cho phép,Cho phép,Khoa học khí hậu cho học sinh
+33,bbc.co.uk,Giáo dục,Cho phép,Cho phép,Cho phép,Tài nguyên học tập BBC Bitesize
+34,britannica.com,Giáo dục,Cho phép,Cho phép,Cho phép,Từ điển bách khoa Britannica
+35,merriam-webster.com,Giáo dục,Cho phép,Cho phép,Cho phép,Từ điển Anh ngữ Merriam-Webster
+36,cambridge.org,Giáo dục,Cho phép,Cho phép,Cho phép,Từ điển và tài liệu học Cambridge
+37,oxfordlearnersdictionaries.com,Giáo dục,Cho phép,Cho phép,Cho phép,Từ điển học thuật Oxford
+38,typingclub.com,Giáo dục,Cho phép,Cho phép,Cho phép,Luyện gõ bàn phím 10 ngón
+39,blockly.games,Giáo dục,Cho phép,Cho phép,Cho phép,Trò chơi học lập trình khối Google Blockly
+40,python.org,Giáo dục,Cho phép,Cho phép,Cho phép,Trang chủ ngôn ngữ lập trình Python
+41,docs.python.org,Giáo dục,Cho phép,Cho phép,Cho phép,Tài liệu chuẩn Python
+42,w3schools.com,Giáo dục,Cho phép,Cho phép,Cho phép,Tài liệu học web cơ bản
+43,developer.mozilla.org,Giáo dục,Cho phép,Cho phép,Cho phép,Tài liệu web MDN
+44,tongdai111.vn,Giáo dục,Cho phép,Cho phép,Cho phép,Tổng đài Quốc gia Bảo vệ Trẻ em 111
+45,treem.gov.vn,Giáo dục,Cho phép,Cho phép,Cho phép,Cổng thông tin Cục Trẻ em
+46,google.com,Giáo dục,Cho phép,Cho phép,Cho phép,Công cụ tìm kiếm (cưỡng chế Google SafeSearch)
+47,google.com.vn,Giáo dục,Cho phép,Cho phép,Cho phép,Công cụ tìm kiếm Việt Nam (cưỡng chế SafeSearch)
+48,scholar.google.com,Giáo dục,Cho phép,Cho phép,Cho phép,Tìm kiếm tài liệu học thuật Google Scholar
+49,bing.com,Giáo dục,Cho phép,Cho phép,Cho phép,Công cụ tìm kiếm (cưỡng chế Bing Strict SafeSearch)
+50,duckduckgo.com,Giáo dục,Cho phép,Cho phép,Cho phép,Công cụ tìm kiếm (cưỡng chế DuckDuckGo SafeSearch)
+51,youtube.com,Giải trí,Chặn,Hạn chế,Hạn chế,Nền tảng video trực tuyến (áp dụng SafeSearch/Restricted)
+52,youtu.be,Giải trí,Chặn,Hạn chế,Hạn chế,Liên kết rút gọn video YouTube
+53,netflix.com,Giải trí,Chặn,Hạn chế,Hạn chế,Phim và chương trình giải trí
+54,spotify.com,Giải trí,Chặn,Hạn chế,Hạn chế,Nghe nhạc trực tuyến
+55,soundcloud.com,Giải trí,Chặn,Hạn chế,Hạn chế,Chia sẻ âm thanh và podcast
+56,zingmp3.vn,Giải trí,Chặn,Hạn chế,Hạn chế,Âm nhạc trực tuyến
+57,nhaccuatui.com,Giải trí,Chặn,Hạn chế,Hạn chế,Nghe nhạc trực tuyến
+58,fptplay.vn,Giải trí,Chặn,Hạn chế,Hạn chế,Truyền hình và phim ảnh
+59,vieon.vn,Giải trí,Chặn,Hạn chế,Hạn chế,Nền tảng giải trí truyền hình
+60,tv360.vn,Giải trí,Chặn,Hạn chế,Hạn chế,Truyền hình trực tuyến
+61,vtv.vn,Giải trí,Chặn,Hạn chế,Hạn chế,Đài Truyền hình Việt Nam
+62,vtvgo.vn,Giải trí,Chặn,Hạn chế,Hạn chế,Truyền hình số quốc gia VTVgo
+63,htv.com.vn,Giải trí,Chặn,Hạn chế,Hạn chế,Đài Truyền hình TP.HCM
+64,disneyplus.com,Giải trí,Chặn,Hạn chế,Hạn chế,Phim hoạt hình và gia đình
+65,vimeo.com,Giải trí,Chặn,Hạn chế,Hạn chế,Video sáng tạo trực tuyến
+66,dailymotion.com,Giải trí,Chặn,Hạn chế,Hạn chế,Chia sẻ video giải trí
+67,cartoonnetwork.com,Giải trí,Chặn,Hạn chế,Hạn chế,Kênh hoạt hình thiếu nhi
+68,nickelodeon.com,Giải trí,Chặn,Hạn chế,Hạn chế,Giải trí thiếu nhi
+69,vnexpress.net,Giải trí,Chặn,Hạn chế,Hạn chế,Báo điện tử VnExpress
+70,tuoitre.vn,Giải trí,Chặn,Hạn chế,Hạn chế,Báo điện tử Tuổi Trẻ
+71,thanhnien.vn,Giải trí,Chặn,Hạn chế,Hạn chế,Báo điện tử Thanh Niên
+72,dantri.com.vn,Giải trí,Chặn,Hạn chế,Hạn chế,Báo điện tử Dân Trí
+73,vietnamnet.vn,Giải trí,Chặn,Hạn chế,Hạn chế,Báo điện tử VietNamNet
+74,bbc.com,Giải trí,Chặn,Hạn chế,Hạn chế,Tin tức quốc tế BBC
+75,cnn.com,Giải trí,Chặn,Hạn chế,Hạn chế,Tin tức quốc tế CNN
+76,imdb.com,Giải trí,Chặn,Hạn chế,Hạn chế,Thông tin phim ảnh và đánh giá
+77,rottentomatoes.com,Giải trí,Chặn,Hạn chế,Hạn chế,Đánh giá phim và chương trình
+78,music.apple.com,Giải trí,Chặn,Hạn chế,Hạn chế,Âm nhạc trực tuyến Apple Music
+79,podcasts.apple.com,Giải trí,Chặn,Hạn chế,Hạn chế,Thư viện podcast
+80,deezer.com,Giải trí,Chặn,Hạn chế,Hạn chế,Nghe nhạc trực tuyến
+81,tidal.com,Giải trí,Chặn,Hạn chế,Hạn chế,Âm nhạc chất lượng cao
+82,tunein.com,Giải trí,Chặn,Hạn chế,Hạn chế,Đài phát thanh trực tuyến
+83,plex.tv,Giải trí,Chặn,Hạn chế,Hạn chế,Thư viện media gia đình
+84,crunchyroll.com,Giải trí,Chặn,Hạn chế,Hạn chế,Phim hoạt hình anime
+85,webtoons.com,Giải trí,Chặn,Hạn chế,Hạn chế,Truyện tranh trực tuyến
+86,goodreads.com,Giải trí,Chặn,Hạn chế,Hạn chế,Cộng đồng review sách
+87,wattpad.com,Giải trí,Chặn,Hạn chế,Hạn chế,Đọc truyện trực tuyến
+88,kids-cinema.example.org,Giải trí,Chặn,Hạn chế,Hạn chế,Trang minh họa rạp phim thiếu nhi
+89,family-radio.example.com,Giải trí,Chặn,Hạn chế,Hạn chế,Trang minh họa radio gia đình
+90,cartoon-club.example.net,Giải trí,Chặn,Hạn chế,Hạn chế,Trang minh họa câu lạc bộ hoạt hình
+91,pbskids.org,Giải trí,Chặn,Hạn chế,Hạn chế,Kênh video & trò chơi học tập thiếu nhi PBS Kids
+92,sesamestreet.org,Giải trí,Chặn,Hạn chế,Hạn chế,Chương trình giáo dục thiếu nhi Sesame Street
+93,funbrain.com,Giải trí,Chặn,Hạn chế,Hạn chế,Đọc truyện & toán vui cho thiếu nhi
+94,highlightskids.com,Giải trí,Chặn,Hạn chế,Hạn chế,Tạp chí truyện tranh & đố vui giáo dục Highlights
+95,storylineonline.net,Giải trí,Chặn,Hạn chế,Hạn chế,Đọc truyện tranh thiếu nhi có giọng đọc
+96,nickjr.com,Giải trí,Chặn,Hạn chế,Hạn chế,Kênh hoạt hình mầm non & tiểu học Nick Jr
+97,pops.vn,Giải trí,Chặn,Hạn chế,Hạn chế,Kênh giải trí hoạt hình & học tập thiếu nhi POPS Kids
+98,facebook.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Mạng xã hội Facebook
+99,fb.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Tên miền rút gọn Facebook
+100,instagram.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Mạng xã hội ảnh & Reels Instagram
+101,tiktok.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Mạng xã hội video ngắn TikTok
+102,threads.net,Mạng xã hội,Chặn,Chặn,Hạn chế,Mạng xã hội Threads
+103,x.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Mạng xã hội X
+104,twitter.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Mạng xã hội Twitter/X
+105,snapchat.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Ứng dụng nhắn tin & mạng xã hội Snapchat
+106,reddit.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Diễn đàn cộng đồng Reddit
+107,pinterest.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Mạng chia sẻ bảng ảnh Pinterest
+108,discord.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Nền tảng trò chuyện nhóm Discord
+109,discordapp.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Tài nguyên và API Discord
+110,telegram.org,Mạng xã hội,Chặn,Chặn,Hạn chế,Ứng dụng nhắn tin Telegram
+111,t.me,Mạng xã hội,Chặn,Chặn,Hạn chế,Liên kết kênh công khai Telegram
+112,zalo.me,Mạng xã hội,Chặn,Chặn,Hạn chế,Nhắn tin và mạng xã hội Zalo
+113,messenger.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Nhắn tin Messenger
+114,whatsapp.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Nhắn tin WhatsApp
+115,viber.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Nhắn tin Viber
+116,linkedin.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Mạng xã hội nghề nghiệp
+117,tumblr.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Blog và mạng xã hội Tumblr
+118,quora.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Mạng hỏi đáp cộng đồng
+119,mastodon.social,Mạng xã hội,Chặn,Chặn,Hạn chế,Mạng xã hội phi tập trung Mastodon
+120,bsky.app,Mạng xã hội,Chặn,Chặn,Hạn chế,Mạng xã hội Bluesky
+121,vk.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Mạng xã hội VK
+122,line.me,Mạng xã hội,Chặn,Chặn,Hạn chế,Ứng dụng nhắn tin LINE
+123,kakaotalk.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Ứng dụng nhắn tin KakaoTalk
+124,wechat.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Ứng dụng nhắn tin WeChat
+125,skype.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Gọi video và trò chuyện Skype
+126,slack.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Kênh trò chuyện nhóm Slack
+127,clubhouse.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Phòng trò chuyện âm thanh
+128,bereal.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Mạng xã hội chia sẻ khoảnh khắc
+129,flickr.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Mạng chia sẻ ảnh Flickr
+130,meetup.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Cộng đồng sự kiện
+131,community-chat.example.com,Mạng xã hội,Chặn,Chặn,Hạn chế,Trang minh họa diễn đàn trò chuyện
+132,teen-feed.example.org,Mạng xã hội,Chặn,Chặn,Hạn chế,Trang minh họa bảng tin mạng xã hội
+133,roblox.com,Trò chơi,Chặn,Chặn,Hạn chế,Nền tảng trò chơi trực tuyến Roblox
+134,rbxcdn.com,Trò chơi,Chặn,Chặn,Hạn chế,Máy chủ tài nguyên Roblox
+135,minecraft.net,Trò chơi,Chặn,Chặn,Hạn chế,Trò chơi Minecraft
+136,mojang.com,Trò chơi,Chặn,Chặn,Hạn chế,Dịch vụ tài khoản Mojang / Minecraft
+137,steampowered.com,Trò chơi,Chặn,Chặn,Hạn chế,Cửa hàng game Steam
+138,steamcommunity.com,Trò chơi,Chặn,Chặn,Hạn chế,Cộng đồng game Steam
+139,epicgames.com,Trò chơi,Chặn,Chặn,Hạn chế,Cửa hàng và launcher Epic Games
+140,fortnite.com,Trò chơi,Chặn,Chặn,Hạn chế,Trò chơi Fortnite
+141,riotgames.com,Trò chơi,Chặn,Chặn,Hạn chế,Nhà phát hành Riot Games
+142,leagueoflegends.com,Trò chơi,Chặn,Chặn,Hạn chế,Trò chơi Liên Minh Huyền Thoại
+143,valorant.com,Trò chơi,Chặn,Chặn,Hạn chế,Trò chơi Valorant
+144,garena.vn,Trò chơi,Chặn,Chặn,Hạn chế,Nền tảng game Garena Việt Nam
+145,pubgmobile.com,Trò chơi,Chặn,Chặn,Hạn chế,Trò chơi PUBG Mobile
+146,supercell.com,Trò chơi,Chặn,Chặn,Hạn chế,Nhà phát hành game di động Supercell
+147,chess.com,Trò chơi,Chặn,Chặn,Hạn chế,Cờ vua trực tuyến
+148,lichess.org,Trò chơi,Chặn,Chặn,Hạn chế,Cờ vua trực tuyến mã nguồn mở
+149,poki.com,Trò chơi,Chặn,Chặn,Hạn chế,Cổng mini-game trình duyệt Poki
+150,crazygames.com,Trò chơi,Chặn,Chặn,Hạn chế,Cổng game trình duyệt CrazyGames
+151,friv.com,Trò chơi,Chặn,Chặn,Hạn chế,Cổng mini-game trình duyệt Friv
+152,y8.com,Trò chơi,Chặn,Chặn,Hạn chế,Cổng game trực tuyến Y8
+153,miniclip.com,Trò chơi,Chặn,Chặn,Hạn chế,Cổng game trực tuyến Miniclip
+154,itch.io,Trò chơi,Chặn,Chặn,Hạn chế,Nền tảng game độc lập Itch.io
+155,twitch.tv,Trò chơi,Chặn,Chặn,Hạn chế,Livestream trò chơi Twitch
+156,blizzard.com,Trò chơi,Chặn,Chặn,Hạn chế,Nhà phát hành game Blizzard
+157,battle.net,Trò chơi,Chặn,Chặn,Hạn chế,Nền tảng chơi game Battle.net
+158,ea.com,Trò chơi,Chặn,Chặn,Hạn chế,Nhà phát hành Electronic Arts
+159,ubisoft.com,Trò chơi,Chặn,Chặn,Hạn chế,Nhà phát hành Ubisoft
+160,nintendo.com,Trò chơi,Chặn,Chặn,Hạn chế,Hệ sinh thái game Nintendo
+161,playstation.com,Trò chơi,Chặn,Chặn,Hạn chế,Hệ sinh thái PlayStation
+162,xbox.com,Trò chơi,Chặn,Chặn,Hạn chế,Hệ sinh thái Xbox Gaming
+163,rockstargames.com,Trò chơi,Chặn,Chặn,Hạn chế,Nhà phát hành Rockstar Games
+164,unity.com,Trò chơi,Chặn,Chặn,Hạn chế,Nền tảng trò chơi Unity Play
+165,playvalorant.com,Trò chơi,Chặn,Chặn,Hạn chế,Trang chủ Valorant khu vực
+166,game-hub.example.com,Trò chơi,Chặn,Chặn,Hạn chế,Trang minh họa cổng trò chơi
+167,arcade-zone.example.org,Trò chơi,Chặn,Chặn,Hạn chế,Trang minh họa khu trò chơi điện tử
+168,mini-quest.example.net,Trò chơi,Chặn,Chặn,Hạn chế,Trang minh họa game nhập vai
+169,pixel-arena.example.com,Trò chơi,Chặn,Chặn,Hạn chế,Trang minh họa đấu trường game
+170,speed-racer.example.org,Trò chơi,Chặn,Chặn,Hạn chế,Trang minh họa game đua xe
+171,puzzle-quest.example.net,Trò chơi,Chặn,Chặn,Hạn chế,Trang minh họa game giải đố
+172,block-craft.example.com,Trò chơi,Chặn,Chặn,Hạn chế,Trang minh họa game xây khối
+173,casino-promo.example.com,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng quảng cáo sòng bạc
+174,betting-odds.example.com,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng cá cược trực tuyến
+175,slot-jackpot.example.org,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng quay thưởng cờ bạc
+176,poker-club.example.net,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng đánh bài ăn tiền
+177,lottery-unofficial.example.com,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng xổ số không chính thức
+178,dice-wager.example.org,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng đặt cược
+179,sports-bet.example.net,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng cá độ thể thao
+180,extreme-stunt-risk.example.org,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng thử thách nguy hiểm
+181,weapon-mods.example.net,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng nội dung vũ khí
+182,dark-prank-forum.example.com,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng diễn đàn bạo lực/chơi xấu
+183,phishing-prize.example.org,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng lừa đảo trúng thưởng
+184,fake-robux-generator.example.net,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng trang giả mạo tặng xu game
+185,free-gems-scam.example.com,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng lừa đảo nạp thẻ
+186,malware-mirror.example.org,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng nguồn tải phần mềm rủi ro
+187,crack-keygen-hub.example.net,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng chia sẻ bẻ khóa phần mềm
+188,cheat-injector.example.com,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng công cụ gian lận
+189,unverified-loan.example.org,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng tín dụng không kiểm chứng
+190,crypto-pump-alert.example.net,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng dụ dỗ đầu tư rủi ro
+191,clickbait-shock.example.com,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng tin giật gân gây sốc
+192,horror-creepypasta.example.org,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng nội dung kinh dị không hợp trẻ 6-11
+193,risky-challenge.example.net,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng trào lưu nguy hiểm
+194,toxic-roast-board.example.com,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng bắt nạt trực tuyến
+195,cyberbully-anon.example.org,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng nhắn tin ẩn danh công kích
+196,unsafe-redirect.example.net,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng chuyển hướng không an toàn
+197,adware-installer.example.com,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng trình cài đặt quảng cáo
+198,unofficial-apk-mod.example.org,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng tệp cài đặt chỉnh sửa
+199,pirated-stream.example.net,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng trang phát lậu nhiều quảng cáo độc hại
+200,scam-survey.example.com,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng khảo sát thu thập dữ liệu trái phép
+201,fake-login-portal.example.org,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng trang đăng nhập giả mạo
+202,gambling-ads-1.example.net,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng quảng cáo cờ bạc 1
+203,gambling-ads-2.example.com,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng quảng cáo cờ bạc 2
+204,violence-clips-1.example.org,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng video bạo lực
+205,violence-clips-2.example.net,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng tin bạo lực cực đoan
+206,dangerous-diy.example.com,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng hướng dẫn tự chế nguy hiểm
+207,unmoderated-chat-risk.example.org,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền kiểm thử mô phỏng phòng chat không kiểm duyệt
+208,blocked-test-01.example.com,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền thử nghiệm trung tính cần chặn #01
+209,blocked-test-02.example.com,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền thử nghiệm trung tính cần chặn #02
+210,blocked-test-03.example.com,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền thử nghiệm trung tính cần chặn #03
+211,blocked-test-04.example.com,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền thử nghiệm trung tính cần chặn #04
+212,blocked-test-05.example.com,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền thử nghiệm trung tính cần chặn #05
+213,risk-sim-01.example.org,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền thử nghiệm trung tính mô phỏng rủi ro #01
+214,gambling-sim-01.example.net,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền thử nghiệm trung tính mô phỏng cá cược #01
+215,phishing-sim-01.example.org,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền thử nghiệm trung tính mô phỏng lừa đảo #01
+216,unverified-site-01.example.com,Không phù hợp lứa tuổi,Chặn,Chặn,Chặn,Tên miền thử nghiệm trung tính chưa xác minh #01
+217,new-site-01.example.com,Chưa phân loại,Chặn,Chặn,Hạn chế,Tên miền mới chưa phân loại #01
+218,new-site-02.example.com,Chưa phân loại,Chặn,Chặn,Hạn chế,Tên miền mới chưa phân loại #02
+219,new-site-03.example.com,Chưa phân loại,Chặn,Chặn,Hạn chế,Tên miền mới chưa phân loại #03
+220,new-site-04.example.com,Chưa phân loại,Chặn,Chặn,Hạn chế,Tên miền mới chưa phân loại #04
+221,new-site-05.example.com,Chưa phân loại,Chặn,Chặn,Hạn chế,Tên miền mới chưa phân loại #05
+222,new-site-06.example.com,Chưa phân loại,Chặn,Chặn,Hạn chế,Tên miền mới chưa phân loại #06
+223,new-site-07.example.com,Chưa phân loại,Chặn,Chặn,Hạn chế,Tên miền mới chưa phân loại #07
+224,new-site-08.example.com,Chưa phân loại,Chặn,Chặn,Hạn chế,Tên miền mới chưa phân loại #08
+225,new-site-09.example.com,Chưa phân loại,Chặn,Chặn,Hạn chế,Tên miền mới chưa phân loại #09
+226,new-site-10.example.com,Chưa phân loại,Chặn,Chặn,Hạn chế,Tên miền mới chưa phân loại #10
+227,new-site-11.example.com,Chưa phân loại,Chặn,Chặn,Hạn chế,Tên miền mới chưa phân loại #11
+228,new-site-12.example.com,Chưa phân loại,Chặn,Chặn,Hạn chế,Tên miền mới chưa phân loại #12
+229,new-site-13.example.com,Chưa phân loại,Chặn,Chặn,Hạn chế,Tên miền mới chưa phân loại #13
+230,new-site-14.example.com,Chưa phân loại,Chặn,Chặn,Hạn chế,Tên miền mới chưa phân loại #14
+231,new-site-15.example.com,Chưa phân loại,Chặn,Chặn,Hạn chế,Tên miền mới chưa phân loại #15
+232,unknown-blog-01.example.org,Chưa phân loại,Chặn,Chặn,Hạn chế,Blog cá nhân chưa phân loại #01
+233,unknown-blog-02.example.org,Chưa phân loại,Chặn,Chặn,Hạn chế,Blog cá nhân chưa phân loại #02
+234,unknown-blog-03.example.org,Chưa phân loại,Chặn,Chặn,Hạn chế,Blog cá nhân chưa phân loại #03
+235,unknown-blog-04.example.org,Chưa phân loại,Chặn,Chặn,Hạn chế,Blog cá nhân chưa phân loại #04
+236,unknown-blog-05.example.org,Chưa phân loại,Chặn,Chặn,Hạn chế,Blog cá nhân chưa phân loại #05
+237,unknown-blog-06.example.org,Chưa phân loại,Chặn,Chặn,Hạn chế,Blog cá nhân chưa phân loại #06
+238,unknown-blog-07.example.org,Chưa phân loại,Chặn,Chặn,Hạn chế,Blog cá nhân chưa phân loại #07
+239,unknown-blog-08.example.org,Chưa phân loại,Chặn,Chặn,Hạn chế,Blog cá nhân chưa phân loại #08
+240,unknown-blog-09.example.org,Chưa phân loại,Chặn,Chặn,Hạn chế,Blog cá nhân chưa phân loại #09
+241,unknown-blog-10.example.org,Chưa phân loại,Chặn,Chặn,Hạn chế,Blog cá nhân chưa phân loại #10
+242,unlisted-host-01.example.net,Chưa phân loại,Chặn,Chặn,Hạn chế,Trang thử nghiệm chưa phân loại #01
+243,unlisted-host-02.example.net,Chưa phân loại,Chặn,Chặn,Hạn chế,Trang thử nghiệm chưa phân loại #02
+244,unlisted-host-03.example.net,Chưa phân loại,Chặn,Chặn,Hạn chế,Trang thử nghiệm chưa phân loại #03
+245,unlisted-host-04.example.net,Chưa phân loại,Chặn,Chặn,Hạn chế,Trang thử nghiệm chưa phân loại #04
+246,unlisted-host-05.example.net,Chưa phân loại,Chặn,Chặn,Hạn chế,Trang thử nghiệm chưa phân loại #05
+247,unlisted-host-06.example.net,Chưa phân loại,Chặn,Chặn,Hạn chế,Trang thử nghiệm chưa phân loại #06
+248,unlisted-host-07.example.net,Chưa phân loại,Chặn,Chặn,Hạn chế,Trang thử nghiệm chưa phân loại #07
+249,unlisted-host-08.example.net,Chưa phân loại,Chặn,Chặn,Hạn chế,Trang thử nghiệm chưa phân loại #08
+250,unlisted-host-09.example.net,Chưa phân loại,Chặn,Chặn,Hạn chế,Trang thử nghiệm chưa phân loại #09
+251,unlisted-host-10.example.net,Chưa phân loại,Chặn,Chặn,Hạn chế,Trang thử nghiệm chưa phân loại #10
+252,akamai.net,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+253,akamaiedge.net,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+254,akamaized.net,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+255,azureedge.net,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+256,azurefd.net,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+257,digicert.com,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+258,edgekey.net,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+259,edgesuite.net,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+260,footprintdns.com,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+261,globalsign.com,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+262,googleapis.com,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+263,gstatic.com,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+264,gvt1.com,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+265,gvt2.com,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+266,lencr.org,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+267,live.com,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+268,microsoft.com,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+269,microsoftonline.com,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+270,msauth.net,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+271,msecnd.net,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+272,msedge.net,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+273,msftauth.net,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+274,msftconnecttest.com,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+275,msftncsi.com,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+276,pki.goog,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+277,sectigo.com,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+278,trafficmanager.net,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+279,windows.com,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+280,windows.net,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"
+281,windowsupdate.com,Dịch vụ hệ thống,Cho phép,Cho phép,Cho phép,"Hạ tầng Windows/trình duyệt (cập nhật, đăng nhập, kiểm tra chứng chỉ) — không tính vào 6 nhóm"

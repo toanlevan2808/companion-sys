@@ -3,7 +3,7 @@
 Tài liệu này mô tả chi tiết luồng thực thi thật trên máy của trẻ, cơ chế tắt DNS-over-HTTPS (DoH), đối chiếu mã băm `SHA-256`, chính sách mặc định cho trẻ **6–11 tuổi**, và **Bộ dữ liệu kiểm thử gợi ý (6 nhóm — 60 tên miền)** cùng bảng phân loại **240+ tên miền an toàn** trong hệ thống **Người Bạn Đồng Hành (`OGK`)**.
 
 > **Quy định an toàn dữ liệu kiểm thử (Bắt buộc):**
-> Toàn bộ bảng phân loại tên miền (`240+` mục), bộ **6 nhóm — 60 tên miền gợi ý** và bộ kiểm thử `50/20` **chỉ sử dụng tên miền công khai an toàn** (trường học `*.edu.vn`, báo điện tử, kênh thiếu nhi, nền tảng game/mạng xã hội phổ biến, điểm cuối DoH chuẩn RFC, và tên miền giả lập `*.example.com` / `*.example.org` / `*.example.net`). Hệ thống **tuyệt đối không sử dụng, truy cập hay đính kèm tên miền có nội dung người lớn** trong mã nguồn, cấu hình hay tài liệu.
+> Toàn bộ bảng phân loại tên miền (`251` mục, xuất ra `docs/bang-phan-loai-ten-mien.csv`), bộ **6 nhóm — 60 tên miền gợi ý** và bộ kiểm thử `50/20` **chỉ sử dụng tên miền công khai an toàn** (trường học `*.edu.vn`, báo điện tử, kênh thiếu nhi, nền tảng game/mạng xã hội phổ biến, điểm cuối DoH chuẩn RFC, và tên miền giả lập `*.example.com` / `*.example.org` / `*.example.net`). Hệ thống **tuyệt đối không sử dụng, truy cập hay đính kèm tên miền có nội dung người lớn** trong mã nguồn, cấu hình hay tài liệu.
 
 ---
 
@@ -71,7 +71,7 @@ Tài liệu này mô tả chi tiết luồng thực thi thật trên máy của 
    - Lắng nghe cả **UDP và TCP** nghiêm ngặt trên loopback `127.0.0.1:53` (`validate_loopback_dns_host` từ chối `0.0.0.0` hoặc IP LAN).
    - Duyệt phân cấp tên miền `iter_domain_hierarchy`: chặn một tên miền cha (ví dụ `roblox.com` hoặc `casino-promo.example.com`) tự động chặn toàn bộ tên miền con (`play.roblox.com`, `vip.casino-promo.example.com`) bằng `NXDOMAIN` (hoặc sinkhole `0.0.0.0`).
    - Tôn trọng `game_budget_locked`: khi ngân sách nhóm Trò chơi cạn, các tên miền trong nhóm `games` bị chặn tự động ngay cả ở gói `12–14 tuổi`.
-2. **Hạ tầng phân loại 6 nhóm (`≥ 240` mục an toàn) & Chính sách mặc định 6–11 tuổi:**
+2. **Hạ tầng phân loại 6 nhóm (`251` mục an toàn) & Chính sách mặc định 6–11 tuổi:**
    | Mã nhóm | Tên nhóm | 6–8 tuổi | 9–11 tuổi | 12–14 tuổi |
    |---|---|---|---|---|
    | `education` | **Giáo dục** | Cho phép (`allow`) | Cho phép (`allow`) | Cho phép (`allow`) |
