@@ -35,3 +35,24 @@ def test_readme_run_instructions_use_existing_scripts() -> None:
     for script in ("scripts/start-parent.sh", "scripts/start-child-agent.ps1", "scripts/khoi-phuc-mang.ps1"):
         assert script.split("/")[-1] in readme
         assert (ROOT / script).exists(), script
+
+
+def test_app_cdn_domains_follow_their_app_category() -> None:
+    """Phát hiện khi kiểm thử thật: cho phép Mạng xã hội mà Zalo không tải được ảnh,
+    vì máy chủ ảnh zdn.vn / zadn.vn bị xếp "Chưa phân loại"."""
+    from ogk_shared.domain_catalog import classify_domain
+
+    pairs = {
+        "photo-stal-9.zdn.vn": "social",  # ảnh Zalo
+        "res-zalo.zadn.vn": "social",  # sticker/tài nguyên Zalo
+        "scontent.xx.fbcdn.net": "social",  # ảnh Facebook
+        "rr3---sn-abc.googlevideo.com": "entertainment",  # video YouTube
+        "i.ytimg.com": "entertainment",  # ảnh xem trước YouTube
+    }
+    for domain, expected in pairs.items():
+        assert classify_domain(domain, age_tier="9-11")["categoryId"] == expected, domain
+    # Bố mẹ cho phép Mạng xã hội -> cả tên miền phụ của Zalo cũng được phép
+    allowed = classify_domain(
+        "photo-stal-9.zdn.vn", age_tier="9-11", category_policies={"social": "allow"}
+    )
+    assert allowed["blocked"] is False

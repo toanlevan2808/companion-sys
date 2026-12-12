@@ -10,7 +10,7 @@ Hệ thống kiểm soát máy tính cho trẻ theo triết lý **minh bạch & 
 
 > 📘 **Tài liệu chi tiết luồng Quản lý Thời gian Sử dụng (7 yêu cầu cốt lõi):** Xem [`README_SCREEN_TIME.md`](./README_SCREEN_TIME.md) để hiểu rõ luồng hoạt động của hạn mức ngày thường/cuối tuần, ma trận lịch tuần 7×48 (`≤5s`), đếm giờ thực loại bỏ idle `>5p`, cảnh báo `10/5/1p` + ân hạn `60s`, chống lùi đồng hồ `-3h`, ngân sách độc lập theo nhóm ứng dụng và cơ chế thưởng giờ theo nhiệm vụ.
 >
-> 🛡️ **Tài liệu chi tiết luồng Lọc & Kiểm soát Ứng dụng/Website theo Độ tuổi (5 yêu cầu cốt lõi):** Xem [`README_CONTENT_FILTERING.md`](./README_CONTENT_FILTERING.md) để hiểu rõ kiểm soát tiến trình theo tên + **mã băm SHA-256** (chống đổi tên tệp thực thi), cửa sổ giải thích không im lặng, **DNS Proxy cục bộ `127.0.0.1:53`**, bảng phân loại **6 nhóm (251 mục an toàn, xuất ra [`docs/bang-phan-loai-ten-mien.csv`](./docs/bang-phan-loai-ten-mien.csv))** cho trẻ 6–11 tuổi, cưỡng chế **SafeSearch (`CNAME` + `A`)**, và bộ kiểm thử an toàn `50/20` tên miền (tuyệt đối không sử dụng tên miền người lớn).
+> 🛡️ **Tài liệu chi tiết luồng Lọc & Kiểm soát Ứng dụng/Website theo Độ tuổi (5 yêu cầu cốt lõi):** Xem [`README_CONTENT_FILTERING.md`](./README_CONTENT_FILTERING.md) để hiểu rõ kiểm soát tiến trình theo tên + **mã băm SHA-256** (chống đổi tên tệp thực thi), cửa sổ giải thích không im lặng, **DNS Proxy cục bộ `127.0.0.1:53`**, bảng phân loại **6 nhóm (276 mục an toàn, xuất ra [`docs/bang-phan-loai-ten-mien.csv`](./docs/bang-phan-loai-ten-mien.csv))** cho trẻ 6–11 tuổi, cưỡng chế **SafeSearch (`CNAME` + `A`)**, và bộ kiểm thử an toàn `50/20` tên miền (tuyệt đối không sử dụng tên miền người lớn).
 
 ---
 
@@ -367,4 +367,6 @@ Ngoài 93 test tự động, hệ thống đã chạy thật trên 1 máy Mac (p
 | Click chuột vào cửa sổ agent (QuickEdit) làm agent treo → mất mạng, ngừng khóa máy | Agent tự tắt QuickEdit khi khởi động |
 | Bấm Ctrl+C nhiều lần cắt ngang bước trả DNS → máy mất mạng | Bỏ qua Ctrl+C khi đang dọn dẹp; lệnh trả DNS chạy ở nhóm tiến trình riêng; script `khoi-phuc-mang.ps1` |
 | Một lần chỉnh đồng hồ bị đếm thành hàng chục cảnh báo | Ghi nhớ độ lệch đồng hồ, mỗi lần chỉnh chỉ đếm 1 lần |
+| Script demo tắt kiểm tra TLS, không ghim chứng chỉ (mỗi lần đổi mạng chứng chỉ tự ký đổi khóa) | Giữ khóa riêng khi cấp lại chứng chỉ → mã ghim SPKI ổn định; `start-parent.sh` in mã ghim, `start-child-agent.ps1 -ServerPin` ghi nhớ; ghim sai → agent từ chối server, vẫn giữ luật đã lưu |
+| Bố mẹ "Cho phép" Mạng xã hội nhưng Zalo chỉ nhận chữ, không tải ảnh (tên miền phụ `zdn.vn`, `zadn.vn` ở nhóm "Chưa phân loại"); tương tự video YouTube (`googlevideo.com`) | Thêm tên miền CDN của Zalo, Facebook, Instagram, TikTok, YouTube, Netflix, Spotify… vào cùng nhóm với ứng dụng chính |
 
