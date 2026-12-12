@@ -53,6 +53,39 @@ function readWindowRuntimeConfig(): OgkRuntimeConfig {
   return window.__OGK_CONFIG__ ?? {};
 }
 
+// Lỗi 6: bấm F5 làm mất cấu hình (cổng agent, token cục bộ, địa chỉ server) đã nhập.
+// Lưu vào sessionStorage: còn khi tải lại trang, tự xóa khi đóng tab.
+// KHÔNG lưu token phụ huynh (JWT) — phụ huynh đăng nhập lại sau F5 là chủ đích an toàn.
+const STORAGE_KEY = 'ogk.clientConfig.v1';
+const PERSISTED_KEYS = ['agentPort', 'localToken', 'serverUrl', 'wsUrl', 'deviceId', 'useMock'] as const;
+
+function readStoredConfig(): OgkRuntimeConfig {
+  try {
+    if (typeof window === 'undefined' || !window.sessionStorage) return {};
+    const raw = window.sessionStorage.getItem(STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    const out: Record<string, unknown> = {};
+    for (const key of PERSISTED_KEYS) {
+      if (parsed[key] !== undefined && parsed[key] !== null && parsed[key] !== '') out[key] = parsed[key];
+    }
+    return out as OgkRuntimeConfig;
+  } catch {
+    return {};
+  }
+}
+
+export function persistOgkConfig(config: OgkResolvedConfig): void {
+  try {
+    if (typeof window === 'undefined' || !window.sessionStorage) return;
+    const out: Record<string, unknown> = {};
+    for (const key of PERSISTED_KEYS) out[key] = config[key];
+    window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(out));
+  } catch {
+    /* trình duyệt chặn lưu trữ: bỏ qua, vẫn chạy bình thường */
+  }
+}
+
 function readEnvConfig(): OgkRuntimeConfig {
   const env = (import.meta.env ?? {}) as Record<string, string | undefined>;
   return {
@@ -76,7 +109,8 @@ function readEnvConfig(): OgkRuntimeConfig {
  */
 export function resolveOgkConfig(initConfig?: OgkRuntimeConfig): OgkResolvedConfig {
   const envCfg = readEnvConfig();
-  const runtimeCfg = readWindowRuntimeConfig();
+  // Cấu hình đã lưu từ lần trước (sau F5) đứng ngay sau tham số truyền trực tiếp
+  const runtimeCfg = { ...readWindowRuntimeConfig(), ...readStoredConfig() };
 
   const agentPort = parsePort(
     initConfig?.agentPort ?? runtimeCfg.agentPort ?? envCfg.agentPort,

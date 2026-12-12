@@ -50,6 +50,13 @@ def _backup_path(data_dir: Path) -> Path:
 
 
 def _run_powershell(script: str, timeout: float = 10.0) -> tuple[int, str, str]:
+    # CREATE_NEW_PROCESS_GROUP: tiến trình PowerShell con KHÔNG nhận Ctrl+C từ cửa sổ
+    # của agent — nếu không, bấm Ctrl+C lần hai sẽ giết luôn lệnh đang trả DNS về cũ.
+    extra: dict = {}
+    if sys.platform == "win32":
+        extra["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200) | getattr(
+            subprocess, "CREATE_NO_WINDOW", 0x08000000
+        )
     proc = subprocess.run(
         [
             "powershell.exe",
@@ -63,6 +70,7 @@ def _run_powershell(script: str, timeout: float = 10.0) -> tuple[int, str, str]:
         capture_output=True,
         text=True,
         timeout=timeout,
+        **extra,
     )
     return proc.returncode, (proc.stdout or "").strip(), (proc.stderr or "").strip()
 

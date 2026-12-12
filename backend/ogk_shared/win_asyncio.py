@@ -27,6 +27,33 @@ def enable_windows_vt_console() -> None:
         pass
 
 
+def disable_windows_console_quick_edit() -> bool:
+    """Tắt chế độ QuickEdit của cửa sổ console trên Windows.
+
+    Khi QuickEdit bật, chỉ cần click chuột vào cửa sổ là Windows chuyển sang chế độ
+    "Select" và TẠM DỪNG mọi lần ghi ra màn hình — agent bị treo theo (DNS proxy
+    không trả lời, máy trẻ mất mạng). Phát hiện khi kiểm thử thật trên Windows.
+    """
+    if sys.platform != "win32":
+        return False
+    try:
+        import ctypes
+
+        kernel32 = ctypes.windll.kernel32
+        ENABLE_QUICK_EDIT_MODE = 0x0040
+        ENABLE_EXTENDED_FLAGS = 0x0080
+        handle = kernel32.GetStdHandle(-10)  # STD_INPUT_HANDLE
+        if handle in (0, -1):
+            return False
+        mode = ctypes.c_uint32()
+        if not kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
+            return False
+        new_mode = (mode.value | ENABLE_EXTENDED_FLAGS) & ~ENABLE_QUICK_EDIT_MODE
+        return bool(kernel32.SetConsoleMode(handle, new_mode))
+    except Exception:
+        return False
+
+
 def install_windows_proactor_exception_filter(
     loop: asyncio.AbstractEventLoop | None = None,
 ) -> None:

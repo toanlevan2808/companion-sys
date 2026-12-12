@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import signal
 import sys
 import threading
 
@@ -24,6 +25,7 @@ from ogk_agent.tray_presence import (
 from ogk_shared.activity_events import extract_second_level_domain
 from ogk_shared.schemas import TelemetryEventInput, utc_iso
 from ogk_shared.win_asyncio import (
+    disable_windows_console_quick_edit,
     enable_windows_vt_console,
     install_windows_proactor_exception_filter,
 )
@@ -169,12 +171,24 @@ async def _run_agent_runtime() -> None:
             ),
         )
     finally:
+        # Đang dọn dẹp: bỏ qua các lần Ctrl+C tiếp theo, nếu không bước trả DNS về
+        # như cũ bị cắt ngang và máy trẻ mất mạng (phát hiện khi kiểm thử thật).
+        _ignore_further_ctrl_c()
         worker.stop()
         server.should_exit = True
         if dns_proxy.system_enforcement_status.get("systemDnsEnforced"):
+            logger.warning("Đang trả DNS của Windows về như cũ — vui lòng đợi vài giây, đừng tắt cửa sổ…")
             enforcer.restore()
+            logger.warning("Đã trả DNS về như cũ. Có thể đóng cửa sổ.")
         await dns_proxy.stop()
         store.close()
+
+
+def _ignore_further_ctrl_c() -> None:
+    try:
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+    except (ValueError, OSError):  # không ở luồng chính (vd. trong Windows Service)
+        pass
 
 
 def _export_tray_env(settings) -> None:
@@ -186,6 +200,8 @@ def _export_tray_env(settings) -> None:
 
 def run_foreground() -> None:
     enable_windows_vt_console()
+    # Click chuột vào cửa sổ không còn làm agent "đóng băng" (QuickEdit)
+    disable_windows_console_quick_edit()
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",

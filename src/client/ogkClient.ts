@@ -1,4 +1,4 @@
-import { resolveOgkConfig } from './config';
+import { persistOgkConfig, resolveOgkConfig } from './config';
 import { AgentHttpClient, ParentHttpClient } from './httpClient';
 import { OgkMockAdapter } from './mockAdapter';
 import type { OgkResolvedConfig, OgkRuntimeConfig } from './types';
@@ -70,6 +70,7 @@ export class OgkClient {
       useMock: nextConfig.useMock ?? this.config.useMock,
       timeoutMs: nextConfig.timeoutMs ?? this.config.timeoutMs,
     });
+    persistOgkConfig(this.config);
 
     this.ws.updateConfig({
       wsUrl: this.config.wsUrl,
