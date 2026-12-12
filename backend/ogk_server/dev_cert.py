@@ -166,7 +166,19 @@ def ensure_dev_tls_cert_with_status(
     else:
         reason = "forced"
 
-    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    # Giữ nguyên KHÓA RIÊNG cũ nếu đã có: khi IP máy phụ huynh đổi, chỉ cấp lại chứng chỉ
+    # với IP mới, còn khóa công khai (SPKI) không đổi -> máy trẻ đã "ghim" SPKI vẫn
+    # kết nối được, không phải ghim lại mỗi lần đổi mạng.
+    private_key = None
+    if key_path.exists():
+        try:
+            loaded = serialization.load_pem_private_key(key_path.read_bytes(), password=None)
+            if isinstance(loaded, rsa.RSAPrivateKey) and loaded.key_size >= 2048:
+                private_key = loaded
+        except Exception:
+            private_key = None
+    if private_key is None:
+        private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 
     san_entries: list[x509.GeneralName] = [
         *[x509.DNSName(name) for name in sorted(expected_dns)],
@@ -216,6 +228,18 @@ def ensure_dev_tls_cert_with_status(
     )
 
 
+def spki_pin_for_cert(cert_path: Path) -> str:
+    """Mã ghim SPKI SHA-256 (64 hex) của chứng chỉ server — đưa cho máy trẻ (-ServerPin)."""
+    import hashlib
+
+    cert = x509.load_pem_x509_certificate(Path(cert_path).read_bytes())
+    spki_der = cert.public_key().public_bytes(
+        encoding=serialization.Encoding.DER,
+        format=serialization.PublicFormat.SubjectPublicKeyInfo,
+    )
+    return hashlib.sha256(spki_der).hexdigest().lower()
+
+
 def ensure_dev_tls_cert(
     cert_dir: Path,
     extra_ips: list[str] | None = None,
@@ -241,7 +265,16 @@ if __name__ == "__main__":
         default=[],
         help="Additional IP or DNS hostname to include in SAN",
     )
+    parser.add_argument(
+        "--print-pin",
+        action="store_true",
+        help="Chỉ in mã ghim SPKI SHA-256 của certs/cert.pem (cho máy trẻ)",
+    )
     args = parser.parse_args()
+
+    if args.print_pin:
+        print(spki_pin_for_cert(Path(__file__).resolve().parent.parent / "certs" / "cert.pem"))
+        raise SystemExit(0)
 
     res = ensure_dev_tls_cert_with_status(
         Path(__file__).resolve().parent.parent / "certs",

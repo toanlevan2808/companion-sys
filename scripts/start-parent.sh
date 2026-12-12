@@ -58,6 +58,11 @@ echo " Tai khoan mau    : phuhuynh@ogk.local / ogk-demo-parent-change-me"
 echo " Device ID mau    : pc-phong-hoc"
 echo " LUU Y: Mo https://127.0.0.1:${SERVER_PORT}/health tren trinh duyet"
 echo "        va chap nhan chung chi local trong lan dau ket noi."
+SERVER_PIN="$(cd "$BACKEND_DIR" && "$PYTHON_BIN" -m ogk_server.dev_cert --print-pin 2>/dev/null || true)"
+if [[ -n "$SERVER_PIN" ]]; then
+  echo " Ma ghim TLS (SPKI SHA-256) cho may tre - dung voi -ServerPin:"
+  echo "   $SERVER_PIN"
+fi
 echo "------------------------------------------------------------"
 echo ""
 

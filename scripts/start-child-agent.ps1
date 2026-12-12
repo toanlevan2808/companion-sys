@@ -8,6 +8,8 @@ param(
     [string]$DeviceName = $env:COMPUTERNAME,
     [switch]$WithUi,
     [switch]$StrictSsl,
+    # Ma ghim TLS (SPKI SHA-256) in ra boi start-parent.sh. Chi can nhap 1 lan, script tu nho.
+    [string]$ServerPin = "",
     # Chi dung trong phong lab: hien cong cu "Mo phong kich ban kiem thu" tren man hinh tre
     [switch]$DemoMode,
     # Dia chi giao dien "Hom nay em da dung gi" ma bieu tuong khay se mo
@@ -47,6 +49,17 @@ $env:OGK_AGENT_PORT = "$AgentPort"
 $env:OGK_LOCAL_TOKEN = $LocalToken
 $env:OGK_AGENT_SERVER_URL = $ServerUrl
 $env:OGK_VERIFY_SSL = $(if ($StrictSsl) { "true" } else { "false" })
+
+# --- Ghim chung chi TLS (de bai F5: "agent ghim chung chi va tu choi khi khong khop") ---
+# Chung chi cua may phu huynh la tu ky nen khong kiem tra theo chuoi CA duoc; thay vao do
+# agent so khoa cong khai (SPKI) cua server voi ma da ghim. Server gia mao -> bi tu choi.
+$PinFile = Join-Path $BackendDir ".ogk_server_pin"
+if ($ServerPin) {
+    $ServerPin.Trim() | Set-Content -Path $PinFile -Encoding ASCII
+} elseif (Test-Path $PinFile) {
+    $ServerPin = (Get-Content $PinFile -Raw).Trim()
+}
+$env:OGK_SERVER_CERT_SHA256 = $ServerPin
 $env:OGK_ADMIN_TOKEN = $AdminToken
 $env:OGK_DEMO_MODE = $(if ($DemoMode) { "true" } else { "false" })
 $env:OGK_CHILD_UI_URL = $ChildUiUrl
@@ -60,6 +73,11 @@ Write-Host " Ket noi OGK-Server   : $ServerUrl" -ForegroundColor Green
 Write-Host " Token quan tri       : $(if ($AdminToken) { 'DA DAT (khong in ra)' } else { 'TRONG -> khoa tat loc/xoa du lieu/ghep lai' })" -ForegroundColor White
 Write-Host " Che do demo (lab)    : $(if ($DemoMode) { 'BAT - chi dung de trinh dien' } else { 'TAT' })" -ForegroundColor $(if ($DemoMode) { 'Yellow' } else { 'Green' })
 Write-Host " Bieu tuong khay      : tu bat cung agent (goc phai thanh Taskbar, co the nam trong dau ^)" -ForegroundColor Green
+if ($ServerPin) {
+    Write-Host (" Ghim chung chi TLS   : BAT (" + $ServerPin.Substring(0, [Math]::Min(16, $ServerPin.Length)) + "...)") -ForegroundColor Green
+} else {
+    Write-Host " Ghim chung chi TLS   : TAT - de bi server gia mao! Them -ServerPin (ma in ra o start-parent.sh)" -ForegroundColor Yellow
+}
 Write-Host "------------------------------------------------------------" -ForegroundColor DarkCyan
 Write-Host ""
 
