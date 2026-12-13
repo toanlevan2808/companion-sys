@@ -291,6 +291,11 @@ if sys.platform == "win32":
             # Đọc đúng backend\.env và ghi nhật ký ra file để biết vì sao dịch vụ dừng.
             os.chdir(BACKEND_DIR)
             log_file = setup_service_file_logging()
+            # Dịch vụ không có cửa sổ: thư viện nào lỡ in ra màn hình cũng không được làm sập.
+            if sys.stdout is None:
+                sys.stdout = open(os.devnull, "w", encoding="utf-8")  # noqa: SIM115
+            if sys.stderr is None:
+                sys.stderr = open(os.devnull, "w", encoding="utf-8")  # noqa: SIM115
             logger.info("OGKAgentService khởi động (python=%s, log=%s)", sys.executable, log_file)
             settings = get_agent_settings()
             enforce_anti_stealth_and_privileges(settings)
@@ -317,6 +322,11 @@ if sys.platform == "win32":
                 host=settings.resolved_host,
                 port=settings.port,
                 log_level="info",
+                # Lỗi K (3): dịch vụ không có màn hình (sys.stdout = None) nên kiểu nhật ký
+                # tô màu mặc định của uvicorn làm sập ngay lúc khởi động
+                # ("Unable to configure formatter 'default'"). Dùng nhật ký file ở trên.
+                log_config=None,
+                access_log=False,
             )
             self._uvicorn_server = uvicorn.Server(config)
             self._uvicorn_server.install_signal_handlers = lambda: None  # type: ignore[method-assign]

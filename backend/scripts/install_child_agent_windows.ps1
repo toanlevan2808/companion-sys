@@ -105,6 +105,16 @@ Write-Host "[OGK] Da dang ky Scheduled Task 'OGK-Tray' (bieu tuong khay cho moi 
 Push-Location $BackendDir
 try {
     & $PythonExe -m ogk_agent.windows_service --startup auto install
+    # Loi K (2): pythonservice.exe duoc dat trong thu muc .venv nhung python3XX.dll nam o thu
+    # muc cai Python cua tai khoan dang cai dat. Chay duoi SYSTEM, Windows khong tim thay DLL
+    # -> dich vu khong ket noi duoc voi SCM (su kien 7009, loi 1053). Chep DLL can thiet
+    # vao canh pythonservice.exe.
+    $VenvDir = Split-Path (Split-Path $PythonExe)
+    $BasePython = (& $PythonExe -c "import sys; print(sys.base_prefix)").Trim()
+    Get-ChildItem -Path $BasePython -Filter "python*.dll" -ErrorAction SilentlyContinue |
+        Copy-Item -Destination $VenvDir -Force
+    Get-ChildItem -Path (Join-Path $VenvDir "Lib\site-packages\pywin32_system32") -Filter "*.dll" -ErrorAction SilentlyContinue |
+        Copy-Item -Destination $VenvDir -Force
     # Service Recovery Options cua SCM (de bai muc 2.2): neu dich vu bi dung/sap bat thuong,
     # Windows tu khoi dong lai sau 5 giay (2 lan dau) va 30 giay (cac lan sau); dem lai sau 1 ngay.
     & sc.exe failure OGKAgentService reset= 86400 actions= restart/5000/restart/5000/restart/30000 | Out-Null

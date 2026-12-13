@@ -44,3 +44,21 @@ def test_install_script_checks_service_really_runs() -> None:
     )
     assert "Get-Service -Name OGKAgentService" in script
     assert "KHONG chay duoc" in script
+
+
+def test_install_script_copies_python_dll_next_to_service_host() -> None:
+    # Chạy dưới SYSTEM, pythonservice.exe không thấy python3XX.dll trong thư mục
+    # cài Python của tài khoản ASUS → sự kiện 7009, lỗi 1053.
+    script = (ws.BACKEND_DIR / "scripts" / "install_child_agent_windows.ps1").read_text(
+        encoding="utf-8-sig"
+    )
+    assert "sys.base_prefix" in script
+    assert "python*.dll" in script
+    assert "pywin32_system32" in script
+
+
+def test_service_does_not_use_console_log_formatter() -> None:
+    # Dịch vụ không có màn hình: uvicorn phải dùng nhật ký file, không dùng formatter tô màu.
+    source = Path(ws.__file__).read_text(encoding="utf-8")
+    assert "log_config=None" in source
+    assert "sys.stdout is None" in source
