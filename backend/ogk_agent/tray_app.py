@@ -84,8 +84,10 @@ class TrayController:
 
     @staticmethod
     def _should_lock(status: dict[str, Any]) -> bool:
-        if status.get("limitPausedToday"):
-            return False
+        # Lỗi S (phát hiện khi quay demo 13/12/2026): phụ huynh bấm "Khóa ngay" nhưng máy
+        # không khóa vì hôm đó đang "Tạm dừng giới hạn" (tray bỏ qua mọi lệnh khóa khi tạm
+        # dừng). Agent đã tự bỏ khóa theo quota/lịch khi tạm dừng, nên "locked" lúc này chỉ
+        # có thể là lệnh khẩn của phụ huynh → phải khóa.
         return str(status.get("serviceStatus") or "") == "locked"
 
     def step(self, status: dict[str, Any] | None, now: float) -> TrayDecision:

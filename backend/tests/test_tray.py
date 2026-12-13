@@ -72,11 +72,18 @@ def test_unlock_notifies_and_stops_locking() -> None:
     assert any("mở khóa" in msg for _t, msg in d.notifications)
 
 
-def test_paused_today_never_locks() -> None:
+def test_paused_today_does_not_lock_by_itself() -> None:
     c = TrayController()
-    d = c.step(_status(serviceStatus="locked", limitPausedToday=True), now=0.0)
+    d = c.step(_status(serviceStatus="paused", limitPausedToday=True), now=0.0)
     assert d.lock_now is False
     assert d.icon_state == "paused"
+
+
+def test_parent_lock_now_works_even_when_paused_today() -> None:
+    # Lỗi S: "Khóa ngay" của phụ huynh phải khóa máy kể cả khi hôm đó đang tạm dừng giới hạn.
+    c = TrayController()
+    d = c.step(_status(serviceStatus="locked", limitPausedToday=True), now=0.0)
+    assert d.lock_now is True
 
 
 @pytest.mark.parametrize("level,keyword", [(10, "10 phút"), (5, "5 phút"), (1, "1 phút"), (0, "60 giây")])
