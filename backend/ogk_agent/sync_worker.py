@@ -47,6 +47,8 @@ from ogk_shared.schemas import (
 
 logger = logging.getLogger("ogk_agent.sync")
 
+MAX_EVENT_BATCHES_PER_HEARTBEAT = 10
+
 
 def build_dns_policy_from_store(
     store: AgentLocalStore, settings: AgentSettings
@@ -528,7 +530,14 @@ class AgentSyncWorker:
                     json={"deviceId": str(state["device_id"]), "status": "acked"},
                 )
 
-            await self.flush_buffered_events(client=client)
+            # Lỗi U: gửi nhiều lô một lần heartbeat để hàng đợi tồn đọng hết dần,
+            # không để sự kiện quan trọng tới server trễ hàng giờ.
+            for _ in range(MAX_EVENT_BATCHES_PER_HEARTBEAT):
+                flushed = await self.flush_buffered_events(client=client)
+                if flushed is None or (
+                    self.store.count_unsynced_events() == 0
+                ):
+                    break
             await self.flush_unsynced_requests(client=client)
             await self.flush_pending_consent(client=client)
             await self.pull_reports(client=client)

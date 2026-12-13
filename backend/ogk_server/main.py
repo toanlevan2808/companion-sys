@@ -1993,6 +1993,7 @@ def create_server_app(
             device.active_warning_level = None
             device.category_usage_seconds_json = "{}"
             device.usage_reset_seq = int(getattr(device, "usage_reset_seq", 0)) + 1
+            device.usage_reset_at = utc_iso()
             after["resetUsageToday"] = True
             changes.append("Đặt lại bộ đếm thời gian hôm nay về 0 phút")
 

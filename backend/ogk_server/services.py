@@ -219,6 +219,40 @@ def roll_over_device_day(device: Device, now_local: datetime | None = None) -> b
     return True
 
 
+def is_stale_usage_event(device: Device, occurred_at: str | None) -> bool:
+    """Lỗi U: sự kiện cộng giờ đến server muộn thì không được cộng vào hôm nay nữa.
+
+    Thấy trên máy thật: hàng đợi sự kiện của máy con bị kẹt (mỗi lần chỉ gửi 100
+    sự kiện, trong khi mỗi phút có ~100 sự kiện chặn web), nên các sự kiện
+    "đã dùng thêm 1 phút" của lần quay TRƯỚC tới server SAU khi phụ huynh đặt lại
+    về 0. Server cộng chúng vào, máy con nhận lại số lớn hơn và nhảy thẳng sang
+    hết giờ. Sự kiện xảy ra trước lần "Đặt lại" gần nhất, hoặc thuộc ngày khác
+    với ngày đang đếm, bị bỏ qua.
+    """
+    if not occurred_at:
+        return False
+    try:
+        occurred = datetime.fromisoformat(str(occurred_at).replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if occurred.tzinfo is None:
+        occurred = occurred.replace(tzinfo=timezone.utc)
+    reset_raw = str(getattr(device, "usage_reset_at", "") or "")
+    if reset_raw:
+        try:
+            reset_at = datetime.fromisoformat(reset_raw.replace("Z", "+00:00"))
+            if reset_at.tzinfo is None:
+                reset_at = reset_at.replace(tzinfo=timezone.utc)
+            if occurred < reset_at:
+                return True
+        except ValueError:
+            pass
+    usage_date = str(getattr(device, "usage_date", "") or "")
+    if usage_date and occurred.astimezone().strftime("%Y-%m-%d") != usage_date:
+        return True
+    return False
+
+
 def _daily_limit_for_tier(tier: str) -> int:
     for p in DEFAULT_AGE_PROFILES:
         if p.id.value == tier:
@@ -1288,7 +1322,8 @@ def ingest_telemetry_batch(
             continue
 
         accepted_keys.append(ev.idempotencyKey)
-        if ev.eventType == "usage_tick" and ev.durationMinutes > 0:
+        stale_usage = is_stale_usage_event(device, ev.occurredAt)
+        if ev.eventType == "usage_tick" and ev.durationMinutes > 0 and not stale_usage:
             device.used_minutes_today += ev.durationMinutes
             if ev.domainCategory in ("Giải trí", "Game"):
                 device.entertainment_remaining = max(
@@ -1299,6 +1334,9 @@ def ingest_telemetry_batch(
                 device.category_usage_seconds_json = json.dumps(
                     cat_sec_map, ensure_ascii=False
                 )
+        elif ev.eventType == "quota_locked" and stale_usage:
+            # Khóa của lần trước (trước khi phụ huynh đặt lại) đến muộn: không khóa lại.
+            pass
         elif ev.eventType == "quota_locked":
             device.quota_locked = True
             device.grace_remaining_seconds = 0
@@ -1536,6 +1574,7 @@ def wipe_child_and_devices_data(
         dev.active_warning_level = None
         dev.category_usage_seconds_json = "{}"
         dev.usage_reset_seq = int(getattr(dev, "usage_reset_seq", 0)) + 1
+        dev.usage_reset_at = utc_iso()
         dev.policy_version += 1
 
         cmd = RemoteCommandModel(

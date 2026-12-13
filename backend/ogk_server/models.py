@@ -123,6 +123,9 @@ class Device(Base):
     # Ngày (giờ địa phương của server, YYYY-MM-DD) mà used_minutes_today đang đếm.
     # Dùng để tự đặt lại bộ đếm khi sang ngày mới (lỗi H: quota hôm qua bị mang sang hôm nay).
     usage_date: Mapped[str] = mapped_column(String(10), default="")
+    # Lúc (UTC ISO) phụ huynh bấm "Đặt lại thời gian đã dùng hôm nay" lần gần nhất.
+    # Sự kiện cộng giờ xảy ra TRƯỚC mốc này đến server muộn thì không được cộng nữa (lỗi U).
+    usage_reset_at: Mapped[str] = mapped_column(String(40), default="")
     entertainment_remaining: Mapped[int] = mapped_column(Integer, default=15)
     limit_paused_today: Mapped[bool] = mapped_column(Boolean, default=False)
     locked_by_parent: Mapped[bool] = mapped_column(Boolean, default=False)

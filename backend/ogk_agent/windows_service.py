@@ -19,6 +19,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 import uvicorn  # noqa: E402
 
+from ogk_agent.event_throttle import BlockedEventThrottle  # noqa: E402
 from ogk_agent.config import AgentSettings, get_agent_settings
 from ogk_agent.dns_proxy import LocalDnsProxyServer
 from ogk_agent.local_api import create_agent_local_app
@@ -78,9 +79,14 @@ def enforce_anti_stealth_and_privileges(
 
 
 def _create_dns_proxy(store: AgentLocalStore, settings) -> LocalDnsProxyServer:
+    # Lỗi U: mỗi tên miền chỉ ghi 1 sự kiện chặn mỗi phút, tránh làm kẹt hàng đợi.
+    blocked_throttle = BlockedEventThrottle(window_sec=60.0)
+
     def _on_blocked_domain(event: dict) -> None:
         raw_domain = str(event.get("domain") or event.get("categoryId") or "unknown")
         sld = extract_second_level_domain(raw_domain)
+        if not blocked_throttle.should_record(sld):
+            return
         store.enqueue_event(
             TelemetryEventInput(
                 idempotencyKey=new_idempotency_key("dns-blk"),

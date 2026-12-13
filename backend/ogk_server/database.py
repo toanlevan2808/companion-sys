@@ -94,6 +94,7 @@ class DatabaseManager:
                 "custom_age_profiles_json": "TEXT",
                 "usage_reset_seq": "INTEGER NOT NULL DEFAULT 0",
                 "usage_date": "VARCHAR(10) NOT NULL DEFAULT ''",
+                "usage_reset_at": "VARCHAR(40) NOT NULL DEFAULT ''",
                 "quota_locked": "BOOLEAN NOT NULL DEFAULT 0",
                 "schedule_matrix_json": "TEXT",
                 "schedule_locked": "BOOLEAN NOT NULL DEFAULT 0",

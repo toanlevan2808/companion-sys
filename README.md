@@ -253,6 +253,7 @@ export interface AgentStatusResponse {
 - `backend/tests/test_service_user_idle.py` — Chế độ Service dùng số giây chưa thao tác do biểu tượng khay báo về.
 - `backend/tests/test_child_ui_launch_link.py` — Biểu tượng khay mở trang của con kèm token cấp trẻ, không cần nhập tay.
 - `backend/tests/test_reset_clears_bonus.py` — "Đặt lại thời gian đã dùng hôm nay" bỏ cả phút cộng thêm, để hạn mức mới đúng như phụ huynh đặt.
+- `backend/tests/test_late_usage_events.py` — Sự kiện cộng giờ đến muộn (trước lần "Đặt lại") không làm máy nhảy sang hết giờ; một tên miền bị chặn liên tục chỉ ghi 1 sự kiện mỗi phút.
 - Các bộ còn lại: `test_app_and_dns_filtering.py`, `test_screen_time_management.py`, `test_security_privacy_audit.py`, `test_safety_invariants.py`, `test_parent_auth.py`, `test_profile_consent_and_reports.py`, `test_agent_runtime_startup.py`, `test_dev_cert.py`.
 
 ---
@@ -389,4 +390,5 @@ Ngoài 93 test tự động, hệ thống đã chạy thật trên 1 máy Mac (p
 | Mở facebook.com thì góc màn hình hiện nhiều thông báo chặn với tên miền phụ khó hiểu (`fbcdn.net`, `facebook.net`…) | Gộp các lần chặn cùng nhóm thành một thông báo mang tên trang chính trẻ vừa mở, kèm "và N tên miền liên quan"; mỗi nhóm tối đa 1 thông báo/phút |
 | Phụ huynh bấm "Khóa ngay" nhưng máy không khóa vì hôm đó đang "Tạm dừng giới hạn" | Lệnh khóa khẩn của phụ huynh luôn được thực hiện; tạm dừng chỉ bỏ khóa theo hạn mức/lịch |
 | Đã duyệt xin thêm giờ, sau đó phụ huynh đặt hạn mức 11 phút và tích "Đặt lại thời gian đã dùng hôm nay" nhưng trang của con hiện tổng 56 phút (11 + phút cộng thêm cũ) | "Đặt lại…" bỏ luôn số phút cộng thêm của hôm nay; không tích thì phút cộng thêm vẫn giữ |
+| Quay cảnh hạn mức 11 phút: mới dùng khoảng 2 phút thì máy nhảy thẳng sang "hết giờ, còn 60 giây ân hạn". Một chương trình nền hỏi liên tục một tên miền bị chặn → ~100 sự kiện chặn/phút, bằng đúng số sự kiện agent gửi mỗi heartbeat → hàng đợi kẹt, sự kiện "đã dùng thêm 1 phút" của lần trước tới server sau khi phụ huynh đặt lại về 0 → server cộng vào, máy con lấy số lớn hơn | Server bỏ qua sự kiện cộng giờ xảy ra trước lần "Đặt lại" gần nhất hoặc thuộc ngày khác (`is_stale_usage_event`); agent chỉ ghi 1 sự kiện chặn cho mỗi tên miền mỗi phút và gửi tới 10 lô mỗi heartbeat để hàng đợi tồn đọng hết dần |
 
