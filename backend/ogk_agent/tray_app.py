@@ -357,6 +357,22 @@ def lock_workstation() -> bool:
 # ----------------------------------------------------------------------
 # 3) Cấu hình
 # ----------------------------------------------------------------------
+def build_child_ui_link(child_ui_url: str, local_token: str, agent_url: str) -> str:
+    """Lỗi Q (phát hiện khi quay demo 13/12/2026): trẻ mở "Hôm nay em đã dùng gì" ở trình
+    duyệt mới thì trang báo "Chưa kết nối (HTTP 401)" vì chưa có token cục bộ, phải nhập
+    tay. Biểu tượng khay gửi kèm token CẤP TRẺ (chỉ xem trạng thái, xin thêm giờ) và cổng
+    agent trong phần "#..." của địa chỉ — phần này không bao giờ gửi lên server; trang
+    đọc xong thì xóa khỏi thanh địa chỉ.
+    """
+    from urllib.parse import urlencode, urlsplit
+
+    port = urlsplit(agent_url).port or 17890
+    fragment = urlencode(
+        {"ogkMode": "child", "ogkLocalToken": local_token, "ogkAgentPort": str(port)}
+    )
+    return f"{child_ui_url.split('#', 1)[0]}#{fragment}"
+
+
 @dataclass
 class TrayConfig:
     local_token: str
@@ -430,7 +446,7 @@ def run_tray(cfg: TrayConfig) -> int:
         return f"Còn lại hôm nay: {int(last_status.get('remainingMinutesToday') or 0)} phút"
 
     def _open_child_ui(icon, _item) -> None:
-        webbrowser.open(cfg.child_ui_url)
+        webbrowser.open(build_child_ui_link(cfg.child_ui_url, cfg.local_token, cfg.agent_url))
 
     def _ask_more_time(icon, _item) -> None:
         ok = client.request_extra_time(15)

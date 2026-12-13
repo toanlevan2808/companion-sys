@@ -78,8 +78,9 @@ def test_tray_task_runs_once_per_logged_in_user() -> None:
     script = (ws.BACKEND_DIR / "scripts" / "install_child_agent_windows.ps1").read_text(
         encoding="utf-8-sig"
     )
-    assert "-MultipleInstances Parallel" in script
     assert 'GetFolderPath("CommonStartup")' in script
+    # Chỉ một cách bật biểu tượng, tránh 2 biểu tượng và thông báo nhân đôi.
+    assert "Register-ScheduledTask" not in script
     assert "OGK-Tray.lnk" in script
 
 

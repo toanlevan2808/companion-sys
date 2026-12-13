@@ -97,16 +97,10 @@ $PythonW = Join-Path (Split-Path $PythonExe) "pythonw.exe"
 if (-not (Test-Path $PythonW)) { $PythonW = $PythonExe }
 & $PythonExe -m pip install "pystray>=0.19.5" "Pillow>=10.0.0" | Out-Null
 
-$TrayAction = New-ScheduledTaskAction -Execute $PythonW `
-    -Argument "-m ogk_agent.tray_app --config `"$TrayConfig`"" -WorkingDirectory $BackendDir
-$TrayTrigger = New-ScheduledTaskTrigger -AtLogOn
-$TrayPrincipal = New-ScheduledTaskPrincipal -GroupId "S-1-5-32-545" -RunLevel Limited   # BUILTIN\Users
-# Cho moi tai khoan dang nhap mot ban bieu tuong rieng (Parallel).
-$TraySettings = New-ScheduledTaskSettingsSet -MultipleInstances Parallel -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
-    -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1)
-Register-ScheduledTask -TaskName "OGK-Tray" -Action $TrayAction -Trigger $TrayTrigger `
-    -Principal $TrayPrincipal -Settings $TraySettings -Force | Out-Null
-Write-Host "[OGK] Da dang ky Scheduled Task 'OGK-Tray' (bieu tuong khay cho moi tai khoan dang nhap)." -ForegroundColor Green
+# Loi M (2): tac vu dang nhap cho nhom Users luc bi Windows tu choi (0x800710E0), luc lai
+# chay song song voi loi tat Startup -> 2 bieu tuong, thong bao bi nhan doi. Chi dung loi
+# tat Startup chung (ben duoi); go tac vu cu neu co.
+Unregister-ScheduledTask -TaskName "OGK-Tray" -Confirm:$false -ErrorAction SilentlyContinue
 
 # Loi M: tren may that, tac vu dang nhap cho NHOM Users bi Windows tu choi khi tre dang nhap
 # (LastTaskResult 0x800710E0 "The operator or administrator has refused the request") ->

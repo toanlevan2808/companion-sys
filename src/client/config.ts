@@ -59,7 +59,46 @@ function readWindowRuntimeConfig(): OgkRuntimeConfig {
 const STORAGE_KEY = 'ogk.clientConfig.v1';
 const PERSISTED_KEYS = ['agentPort', 'localToken', 'serverUrl', 'wsUrl', 'deviceId', 'useMock'] as const;
 
+// Lỗi Q: biểu tượng khay mở trang của con với "#ogkMode=child&ogkLocalToken=...&ogkAgentPort=...".
+// Phần "#" không gửi lên server. Đọc một lần, lưu vào sessionStorage rồi xóa khỏi thanh địa chỉ.
+const LAUNCH_MODE_KEY = 'ogk.launchMode';
+
+function consumeLaunchHash(): void {
+  try {
+    if (typeof window === 'undefined' || !window.sessionStorage) return;
+    const hash = window.location.hash.replace(/^#/, '');
+    if (!hash.includes('ogkLocalToken=') && !hash.includes('ogkMode=')) return;
+    const params = new URLSearchParams(hash);
+    const raw = window.sessionStorage.getItem(STORAGE_KEY);
+    const stored = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+    const token = (params.get('ogkLocalToken') ?? '').trim();
+    const port = Number.parseInt(params.get('ogkAgentPort') ?? '', 10);
+    if (token) stored.localToken = token;
+    if (Number.isInteger(port) && port > 0 && port <= 65535) stored.agentPort = port;
+    if (token) stored.useMock = false;
+    window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+    if (params.get('ogkMode') === 'child') window.sessionStorage.setItem(LAUNCH_MODE_KEY, 'child');
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  } catch {
+    /* bỏ qua: vẫn có thể nhập token bằng tay */
+  }
+}
+
+/** Chế độ mở trang do biểu tượng khay yêu cầu ("child"), nếu có. */
+export function readLaunchMode(): 'child' | null {
+  consumeLaunchHash();
+  try {
+    return typeof window !== 'undefined' &&
+      window.sessionStorage?.getItem(LAUNCH_MODE_KEY) === 'child'
+      ? 'child'
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 function readStoredConfig(): OgkRuntimeConfig {
+  consumeLaunchHash();
   try {
     if (typeof window === 'undefined' || !window.sessionStorage) return {};
     const raw = window.sessionStorage.getItem(STORAGE_KEY);

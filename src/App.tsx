@@ -23,6 +23,7 @@ import {
   ParentReportSummary,
   UpdateAgeProfilePayload,
   UpdateDeviceProfilePayload,
+  readLaunchMode,
   useOgkClient,
 } from './client';
 import { ChildAgent } from './components/ChildAgent';
@@ -78,7 +79,7 @@ function formatParentApiError(err: unknown, fallback: string): string {
 }
 
 export default function App() {
-  const [mode, setMode] = useState<AppMode>('parent');
+  const [mode, setMode] = useState<AppMode>(() => readLaunchMode() ?? 'parent');
   const [activeTab, setActiveTab] = useState<ParentTab>('overview');
   const [isConfigModalOpen, setIsConfigModalOpen] = useState<boolean>(false);
   const [isPairingModalOpen, setIsPairingModalOpen] = useState<boolean>(false);

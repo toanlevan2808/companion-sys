@@ -1,0 +1,68 @@
+LENH KIEM THU THUC TE - NGUOI BAN DONG HANH (OGK)
+=================================================
+May tre: Windows 11, tai khoan thuong "Con". Agent chay dang Windows Service (SYSTEM).
+May phu huynh: Mac, server https://192.168.1.12:8443, giao dien http://localhost:3000.
+Cac lenh duoi chay trong PowerShell THUONG cua tai khoan Con (tru khi ghi khac).
+
+-------------------------------------------------
+CANH 2 - DAC QUYEN CUC BO (F5): tre khong tat duoc agent
+-------------------------------------------------
+# 1. Xac nhan dang dung tai khoan thuong cua tre
+whoami
+
+# 2. Tre thu tat dich vu -> phai bao loi (khong du quyen)
+Stop-Service OGKAgentService
+
+# 3. Tre thu doi DNS sang 8.8.8.8 de lach bo loc -> phai bao PermissionDenied
+Set-DnsClientServerAddress -InterfaceAlias "Wi-Fi" -ServerAddresses 8.8.8.8
+
+# 4. Bo loc van chay: facebook.com bi chan
+nslookup facebook.com 127.0.0.1
+
+# 5. (Thao tac chuot) Start -> PowerShell -> chuot phai "Run as administrator"
+#    -> Windows doi mat khau tai khoan phu huynh -> bam No.
+
+-------------------------------------------------
+CANH 4 - LOC WEB BANG DNS PROXY (F2) + SAFESEARCH
+-------------------------------------------------
+# Ten mien bi chan -> "Non-existent domain"
+nslookup facebook.com 127.0.0.1
+
+# Ten mien con cung bi chan (chan ca ten mien con)
+nslookup m.facebook.com 127.0.0.1
+
+# Chan ca qua IPv6 (::1)
+nslookup facebook.com ::1
+
+# SafeSearch: Google tra ve forcesafesearch.google.com
+nslookup www.google.com 127.0.0.1
+
+# Trang giao duc luon duoc phep (NT6)
+nslookup vnedu.vn 127.0.0.1
+
+-------------------------------------------------
+TRANG THAI AGENT (dung cho cac canh F1, F4)
+-------------------------------------------------
+# Chay 1 lan de tao "the" token cuc bo
+$h = @{ "X-OGK-Local-Token" = "ogk-local-dev-token" }
+
+# Xem han muc, so giay con lai, co dang tam dung khong
+Get-Date -Format HH:mm:ss; (irm http://127.0.0.1:17890/api/v1/agent/status -Headers $h) | Select-Object dailyLimitMinutes, usedMinutesToday, remainingSecondsToday, limitPausedToday
+
+# Chi xem so giay con lai (do sai so dem gio)
+Get-Date -Format HH:mm:ss; (irm http://127.0.0.1:17890/api/v1/agent/status -Headers $h).remainingSecondsToday
+
+# Cac ten mien vua bi chan
+(irm http://127.0.0.1:17890/api/v1/agent/status -Headers $h).dnsStats.recentEvents | Where-Object { $_.action -eq "block" } | Select-Object -First 10 domain, categoryName
+
+-------------------------------------------------
+DICH VU WINDOWS (chay trong cua so ADMINISTRATOR - chi phu huynh)
+-------------------------------------------------
+# Trang thai dich vu
+Get-Service OGKAgentService
+
+# Nhat ky dich vu (heartbeat, refresh token, loi neu co)
+Get-Content C:\ProgramData\OGK-Agent\service.log -Tail 20
+
+# DNS cua may dang tro ve 127.0.0.1 (DNS proxy cua agent)
+Get-DnsClientServerAddress -InterfaceAlias "Wi-Fi" -AddressFamily IPv4 | Select-Object ServerAddresses

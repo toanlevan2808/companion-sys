@@ -1,4 +1,4 @@
-export { resolveOgkConfig } from './config';
+export { readLaunchMode, resolveOgkConfig } from './config';
 export { AgentHttpClient, OgkHttpError, ParentHttpClient } from './httpClient';
 export { OgkMockAdapter } from './mockAdapter';
 export { createOgkClient, OgkClient } from './ogkClient';
