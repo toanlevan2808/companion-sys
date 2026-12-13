@@ -252,6 +252,7 @@ export interface AgentStatusResponse {
 - `backend/tests/test_windows_service_bootstrap.py` — Dịch vụ Windows tìm thấy code khi chạy từ System32, có nhật ký lỗi; script cài kiểm tra dịch vụ chạy thật.
 - `backend/tests/test_service_user_idle.py` — Chế độ Service dùng số giây chưa thao tác do biểu tượng khay báo về.
 - `backend/tests/test_child_ui_launch_link.py` — Biểu tượng khay mở trang của con kèm token cấp trẻ, không cần nhập tay.
+- `backend/tests/test_reset_clears_bonus.py` — "Đặt lại thời gian đã dùng hôm nay" bỏ cả phút cộng thêm, để hạn mức mới đúng như phụ huynh đặt.
 - Các bộ còn lại: `test_app_and_dns_filtering.py`, `test_screen_time_management.py`, `test_security_privacy_audit.py`, `test_safety_invariants.py`, `test_parent_auth.py`, `test_profile_consent_and_reports.py`, `test_agent_runtime_startup.py`, `test_dev_cert.py`.
 
 ---
@@ -387,4 +388,5 @@ Ngoài 93 test tự động, hệ thống đã chạy thật trên 1 máy Mac (p
 | Trẻ bấm "Hôm nay em đã dùng gì" trên biểu tượng khay, trình duyệt mới mở trang nhưng báo "Chưa kết nối (HTTP 401)" vì chưa có token cục bộ | Biểu tượng khay mở trang kèm token cấp trẻ trong phần `#` của địa chỉ (không gửi lên server); trang tự lưu token, tự vào chế độ "Máy của Trẻ" và xóa token khỏi thanh địa chỉ |
 | Mở facebook.com thì góc màn hình hiện nhiều thông báo chặn với tên miền phụ khó hiểu (`fbcdn.net`, `facebook.net`…) | Gộp các lần chặn cùng nhóm thành một thông báo mang tên trang chính trẻ vừa mở, kèm "và N tên miền liên quan"; mỗi nhóm tối đa 1 thông báo/phút |
 | Phụ huynh bấm "Khóa ngay" nhưng máy không khóa vì hôm đó đang "Tạm dừng giới hạn" | Lệnh khóa khẩn của phụ huynh luôn được thực hiện; tạm dừng chỉ bỏ khóa theo hạn mức/lịch |
+| Đã duyệt xin thêm giờ, sau đó phụ huynh đặt hạn mức 11 phút và tích "Đặt lại thời gian đã dùng hôm nay" nhưng trang của con hiện tổng 56 phút (11 + phút cộng thêm cũ) | "Đặt lại…" bỏ luôn số phút cộng thêm của hôm nay; không tích thì phút cộng thêm vẫn giữ |
 

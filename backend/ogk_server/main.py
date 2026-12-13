@@ -1985,6 +1985,9 @@ def create_server_app(
             # Bắt đầu lại "hôm nay" từ đầu: bỏ luôn trạng thái "Tạm dừng giới hạn hôm nay",
             # nếu không quota mới đặt (ví dụ 3 phút để kiểm thử) sẽ không bao giờ khóa.
             device.limit_paused_today = False
+            # Bỏ luôn số phút được cộng thêm hôm nay (xin thêm giờ / nhiệm vụ),
+            # nếu không hạn mức mới (ví dụ 11 phút) sẽ thành 11 + phút cộng thêm.
+            device.bonus_minutes = 0
             device.quota_locked = False
             device.grace_remaining_seconds = 0
             device.active_warning_level = None
