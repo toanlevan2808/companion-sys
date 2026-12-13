@@ -36,10 +36,41 @@ def compute_device_fingerprint() -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:32]
 
 
+# Khi màn hình đang khóa, coi như máy "không có ai dùng" rất lâu để dừng đếm ngay.
+LOCKED_SCREEN_IDLE_SECONDS = 86_400
+
+
+def is_workstation_locked() -> bool:
+    """True khi Windows đang ở màn hình khóa / đăng nhập.
+
+    Lỗi J (phát hiện khi test thật 13/12/2026): trẻ nhấn Win+L khóa máy 3 phút
+    nhưng cả 3 phút vẫn bị trừ vào quota, vì agent chỉ biết "bao lâu chưa đụng
+    chuột/phím" (phải quá 5 phút mới dừng đếm), không biết máy đang khóa.
+    Khi máy khóa, Windows chạy tiến trình LogonUI.exe để vẽ màn hình khóa; cách
+    kiểm tra này chạy được cả trong cửa sổ Admin lẫn dưới dạng Windows Service.
+    """
+    if sys.platform != "win32":
+        return False
+    try:
+        for proc in psutil.process_iter(["name"]):
+            name = (proc.info.get("name") or "").lower()
+            if name == "logonui.exe":
+                return True
+    except Exception:
+        return False
+    return False
+
+
 def get_os_idle_seconds() -> int:
-    """Returns seconds since last keyboard/mouse input on Windows; 0 fallback on Linux/macOS."""
+    """Returns seconds since last keyboard/mouse input on Windows; 0 fallback on Linux/macOS.
+
+    Màn hình đang khóa → trả về LOCKED_SCREEN_IDLE_SECONDS để bộ đếm dừng ngay
+    (đề F1: không tính thời gian khi máy khóa).
+    """
     if sys.platform != "win32":
         return 0
+    if is_workstation_locked():
+        return LOCKED_SCREEN_IDLE_SECONDS
     try:
         import ctypes
 

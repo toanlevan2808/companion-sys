@@ -248,6 +248,7 @@ export interface AgentStatusResponse {
 - `backend/tests/test_robustness_real_world.py` — Các lỗi phát hiện khi kiểm thử thật: Ctrl+C, QuickEdit, lưu cấu hình sau F5.
 - `backend/tests/test_daily_rollover.py` — Server tự đặt lại bộ đếm khi sang ngày mới (không mang 120/120 phút của hôm qua sang hôm nay).
 - `backend/tests/test_child_ui_cors.py` — Trang của con mở từ máy phụ huynh vẫn gọi được agent cục bộ; trang lạ vẫn bị từ chối.
+- `backend/tests/test_locked_screen_not_counted.py` — Màn hình khóa thì không trừ quota.
 - Các bộ còn lại: `test_app_and_dns_filtering.py`, `test_screen_time_management.py`, `test_security_privacy_audit.py`, `test_safety_invariants.py`, `test_parent_auth.py`, `test_profile_consent_and_reports.py`, `test_agent_runtime_startup.py`, `test_dev_cert.py`.
 
 ---
@@ -373,4 +374,5 @@ Ngoài 93 test tự động, hệ thống đã chạy thật trên 1 máy Mac (p
 | Bố mẹ "Cho phép" Mạng xã hội nhưng Zalo chỉ nhận chữ, không tải ảnh (tên miền phụ `zdn.vn`, `zadn.vn` ở nhóm "Chưa phân loại"); tương tự video YouTube (`googlevideo.com`) | Thêm tên miền CDN của Zalo, Facebook, Instagram, TikTok, YouTube, Netflix, Spotify… vào cùng nhóm với ứng dụng chính |
 | Sáng hôm sau bật máy, trẻ bị khóa liên tục vì máy vẫn báo đã dùng 120/120 phút của hôm qua: agent tự qua ngày nhưng server không, rồi agent lấy số lớn hơn của server | Server tự đặt lại bộ đếm trong ngày (số phút, cộng giờ, tạm dừng) khi sang ngày mới, ở mọi chỗ gửi số liệu cho agent và phụ huynh (`roll_over_device_day`) |
 | Chạy 2 máy: trang của con (mở từ máy phụ huynh `http://192.168.1.12:3000`) luôn báo "Chưa kết nối được tới OGK-Agent" vì API cục bộ của agent chỉ cho trang `localhost` gọi (CORS) | Agent cho phép thêm đúng nguồn `OGK_CHILD_UI_URL`, trả lời đồng ý cho yêu cầu "truy cập mạng cục bộ" của Chrome; token cục bộ vẫn bắt buộc |
+| Khóa máy (Win+L) 3 phút mà quota vẫn bị trừ đủ 3 phút: agent chỉ dừng đếm khi không đụng chuột/phím quá 5 phút, không biết màn hình đang khóa | Nhận biết màn hình khóa (tiến trình `LogonUI.exe`) và dừng đếm ngay |
 
