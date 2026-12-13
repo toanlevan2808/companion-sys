@@ -95,3 +95,11 @@ def test_install_script_uses_pin_instead_of_ca_for_self_signed_server() -> None:
 def test_heartbeat_failures_are_logged_visibly() -> None:
     source = (ws.BACKEND_DIR / "ogk_agent" / "sync_worker.py").read_text(encoding="utf-8")
     assert 'logger.debug("Heartbeat cycle error"' not in source
+
+
+def test_service_stop_restores_dns_before_reporting_stopped() -> None:
+    # Lỗi P: Stop-Service xong DNS vẫn 127.0.0.1 → mất mạng. SvcStop phải tự trả DNS.
+    source = Path(ws.__file__).read_text(encoding="utf-8")
+    stop_body = source.split("def SvcStop(self)", 1)[1].split("def _restore_system_dns_once", 1)[0]
+    assert "self._restore_system_dns_once()" in stop_body
+    assert stop_body.index("_restore_system_dns_once") < stop_body.index("SetEvent")

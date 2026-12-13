@@ -270,14 +270,35 @@ if sys.platform == "win32":
             self._worker: AgentSyncWorker | None = None
             self._dns_proxy: LocalDnsProxyServer | None = None
             self._uvicorn_server: uvicorn.Server | None = None
+            self._enforcer: SystemDnsAndDohEnforcer | None = None
+            self._dns_restored = False
 
         def SvcStop(self) -> None:
-            self.ReportServiceStatus(win32service.SERVICE_STOP_PENDING)
+            # Lỗi P (phát hiện 13/12/2026): Stop-Service xong nhưng DNS của Windows vẫn là
+            # 127.0.0.1 → máy mất mạng. Bước trả DNS nằm cuối luồng chạy nền và bị cắt ngang
+            # khi tiến trình thoát. Giờ trả DNS NGAY TẠI ĐÂY, trước khi báo "đã dừng".
+            self.ReportServiceStatus(win32service.SERVICE_STOP_PENDING, waitHint=60000)
             if self._worker:
                 self._worker.stop()
             if self._uvicorn_server:
                 self._uvicorn_server.should_exit = True
+            self._restore_system_dns_once()
             win32event.SetEvent(self.hWaitStop)
+
+        def _restore_system_dns_once(self) -> None:
+            if self._dns_restored or self._enforcer is None:
+                return
+            try:
+                status = (
+                    self._dns_proxy.system_enforcement_status if self._dns_proxy else {}
+                ) or {}
+                if status.get("systemDnsEnforced"):
+                    logger.warning("Đang trả DNS của Windows về như cũ trước khi dừng dịch vụ…")
+                    self._enforcer.restore()
+                    logger.warning("Đã trả DNS về như cũ.")
+                self._dns_restored = True
+            except Exception:  # noqa: BLE001
+                logger.error("Không trả được DNS về như cũ:\n%s", traceback.format_exc())
 
         def SvcDoRun(self) -> None:
             servicemanager.LogMsg(
@@ -342,6 +363,7 @@ if sys.platform == "win32":
             async def _service_main() -> None:
                 assert self._worker is not None
                 enforcer = SystemDnsAndDohEnforcer(settings.resolved_db_path.parent)
+                self._enforcer = enforcer
                 if settings.dns_enabled and self._dns_proxy is not None:
                     await self._dns_proxy.start()
                     if settings.system_dns_enforce:
@@ -370,11 +392,7 @@ if sys.platform == "win32":
                     self._worker.stop()
                     if self._uvicorn_server is not None:
                         self._uvicorn_server.should_exit = True
-                    if (
-                        self._dns_proxy is not None
-                        and self._dns_proxy.system_enforcement_status.get("systemDnsEnforced")
-                    ):
-                        enforcer.restore()
+                    self._restore_system_dns_once()
                     if self._dns_proxy is not None:
                         await self._dns_proxy.stop()
 
@@ -406,7 +424,7 @@ if sys.platform == "win32":
             thread = threading.Thread(target=_runner, daemon=True)
             thread.start()
             win32event.WaitForSingleObject(self.hWaitStop, win32event.INFINITE)
-            thread.join(timeout=10.0)
+            thread.join(timeout=30.0)
 
 
 def main() -> None:

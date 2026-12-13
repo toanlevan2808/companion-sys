@@ -382,4 +382,5 @@ Ngoài 93 test tự động, hệ thống đã chạy thật trên 1 máy Mac (p
 | Trẻ đăng nhập mà biểu tượng khay không tự bật: tác vụ OGK-Tray (đăng ký cho nhóm Users) bị Windows từ chối, mã 0x800710E0 | Thêm lối tắt biểu tượng vào thư mục Startup chung của mọi tài khoản (chỉ admin sửa được) |
 | Chế độ Service không nhận luật mới từ phụ huynh (không heartbeat, không báo lỗi): file `.env` của dịch vụ bật kiểm tra chứng chỉ theo CA, mà server phòng lab dùng chứng chỉ tự ký | Khi có mã ghim thì xác minh bằng mã ghim SPKI (chặt hơn CA); lỗi heartbeat được ghi rõ vào nhật ký |
 | Chế độ Service không bao giờ trừ quota (dùng máy liên tục 2 phút vẫn còn 7200 giây): dịch vụ chạy ở session 0, không thấy chuột/phím của trẻ | Biểu tượng khay (chạy trong phiên của trẻ) đo số giây chưa thao tác và trạng thái khóa màn hình, báo về agent mỗi 5 giây |
+| Dừng dịch vụ (`Stop-Service`) xong DNS của Windows vẫn là 127.0.0.1 → máy mất mạng | Dịch vụ trả DNS về như cũ ngay trong bước dừng, trước khi báo "đã dừng" |
 
