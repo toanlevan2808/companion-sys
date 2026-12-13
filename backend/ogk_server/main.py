@@ -79,6 +79,7 @@ from ogk_server.services import (
     purge_expired_server_records,
     record_audit_log,
     reevaluate_device_quota_lock,
+    roll_over_device_day,
     resolve_device_age_profiles,
     resolve_device_hmac_key,
     resolve_effective_limits,
@@ -1981,6 +1982,9 @@ def create_server_app(
 
         if reset_usage_today:
             device.used_minutes_today = 0
+            # Bắt đầu lại "hôm nay" từ đầu: bỏ luôn trạng thái "Tạm dừng giới hạn hôm nay",
+            # nếu không quota mới đặt (ví dụ 3 phút để kiểm thử) sẽ không bao giờ khóa.
+            device.limit_paused_today = False
             device.quota_locked = False
             device.grace_remaining_seconds = 0
             device.active_warning_level = None
@@ -2463,6 +2467,9 @@ def create_server_app(
         if body.deviceId != device.id:
             raise HTTPException(status_code=403, detail="Device ID không khớp token.")
 
+        # Sang ngày mới thì đặt lại bộ đếm trước khi gộp số liệu của agent (lỗi H).
+        roll_over_device_day(device)
+
         now = utc_now()
         device.online = True
         device.last_seen_at = now
@@ -2553,6 +2560,9 @@ def create_server_app(
         device: Device = Depends(require_agent_device),
         db: Session = Depends(get_db),
     ) -> PolicyBundleSchema:
+        if roll_over_device_day(device):
+            db.commit()
+            db.refresh(device)
         return build_policy_bundle(device, cfg, db=db)
 
     @app.get("/api/v1/agent-sync/reports", response_model=AgentReportSyncSchema)
@@ -2560,6 +2570,9 @@ def create_server_app(
         device: Device = Depends(require_agent_device),
         db: Session = Depends(get_db),
     ) -> AgentReportSyncSchema:
+        if roll_over_device_day(device):
+            db.commit()
+            db.refresh(device)
         weekly_usage, reports = build_weekly_usage_and_reports(db, device)
         audit_logs = serialize_audit_logs(db, device.id, limit=50)
         _, _, _, base_limit = resolve_effective_limits(device)

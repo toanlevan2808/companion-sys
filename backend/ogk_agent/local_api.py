@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import hmac
+import inspect
 import uuid
 from contextlib import asynccontextmanager
 from typing import Annotated, Any
+from urllib.parse import urlsplit
 
 import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
@@ -63,6 +65,34 @@ AGE_TIER_LABELS: dict[AgeTierId, str] = {
 }
 
 
+_DEV_UI_ORIGINS = (
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+)
+
+
+def build_local_cors_origins(child_ui_url: str | None) -> list[str]:
+    """Các trang web được phép gọi API cục bộ của agent.
+
+    Lỗi I (phát hiện khi test thật): khi chạy 2 máy, trang của con được mở từ máy
+    phụ huynh (OGK_CHILD_UI_URL = http://192.168.1.12:3000), nhưng agent chỉ cho
+    phép trang localhost → trình duyệt chặn (CORS), trang con báo "Chưa kết nối".
+    Ngoài các địa chỉ dev, cho phép thêm đúng nguồn (scheme://host:port) của
+    OGK_CHILD_UI_URL. Token cục bộ vẫn bắt buộc như cũ.
+    """
+    origins = list(_DEV_UI_ORIGINS)
+    raw = (child_ui_url or "").strip()
+    if raw:
+        parsed = urlsplit(raw)
+        if parsed.scheme in ("http", "https") and parsed.netloc:
+            origin = f"{parsed.scheme}://{parsed.netloc}"
+            if origin not in origins:
+                origins.append(origin)
+    return origins
+
+
 def create_agent_local_app(
     settings: AgentSettings | None = None,
     store: AgentLocalStore | None = None,
@@ -98,18 +128,34 @@ def create_agent_local_app(
     app.state.worker = worker
     app.state.dns_proxy = proxy
 
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=[
-            "http://localhost:3000",
-            "http://127.0.0.1:3000",
-            "http://localhost:5173",
-            "http://127.0.0.1:5173",
-        ],
-        allow_credentials=False,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
+    cors_kwargs: dict[str, Any] = {
+        "allow_origins": build_local_cors_origins(cfg.child_ui_url),
+        "allow_credentials": False,
+        "allow_methods": ["*"],
+        "allow_headers": ["*"],
+    }
+    # Bản Starlette mới tự kiểm tra câu hỏi "truy cập mạng cục bộ" của Chrome và
+    # trả 400 nếu không được bật; bản cũ không có tham số này (khi đó middleware
+    # bên dưới tự thêm header trả lời).
+    if "allow_private_network" in inspect.signature(CORSMiddleware.__init__).parameters:
+        cors_kwargs["allow_private_network"] = True
+    app.add_middleware(CORSMiddleware, **cors_kwargs)
+
+    @app.middleware("http")
+    async def allow_private_network_preflight(request: Request, call_next):
+        # Trang của con được tải từ máy phụ huynh (http://192.168.x.x:3000) nhưng gọi
+        # agent ở 127.0.0.1. Chrome coi đây là "truy cập mạng cục bộ" và hỏi thêm
+        # trong preflight; phải trả lời đồng ý thì trình duyệt mới cho gọi.
+        response = await call_next(request)
+        if (
+            request.method == "OPTIONS"
+            and request.headers.get("access-control-request-private-network") == "true"
+            and request.headers.get("origin") in app.state.cors_origins
+        ):
+            response.headers["Access-Control-Allow-Private-Network"] = "true"
+        return response
+
+    app.state.cors_origins = build_local_cors_origins(cfg.child_ui_url)
 
     def require_loopback_and_local_token(
         request: Request,

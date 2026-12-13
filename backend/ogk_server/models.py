@@ -120,6 +120,9 @@ class Device(Base):
     used_minutes_today: Mapped[int] = mapped_column(Integer, default=105)
     bonus_minutes: Mapped[int] = mapped_column(Integer, default=0)
     usage_reset_seq: Mapped[int] = mapped_column(Integer, default=0)
+    # Ngày (giờ địa phương của server, YYYY-MM-DD) mà used_minutes_today đang đếm.
+    # Dùng để tự đặt lại bộ đếm khi sang ngày mới (lỗi H: quota hôm qua bị mang sang hôm nay).
+    usage_date: Mapped[str] = mapped_column(String(10), default="")
     entertainment_remaining: Mapped[int] = mapped_column(Integer, default=15)
     limit_paused_today: Mapped[bool] = mapped_column(Boolean, default=False)
     locked_by_parent: Mapped[bool] = mapped_column(Boolean, default=False)

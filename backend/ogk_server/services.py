@@ -178,6 +178,47 @@ def reevaluate_device_quota_lock(
     return bool(device.quota_locked)
 
 
+def roll_over_device_day(device: Device, now_local: datetime | None = None) -> bool:
+    """Đặt lại các bộ đếm "trong ngày" của thiết bị khi đã sang ngày mới.
+
+    Lỗi H (phát hiện khi test thật): server không bao giờ tự đặt lại
+    `used_minutes_today`, nên sáng hôm sau agent vừa tự về 0 thì lại nhận
+    con số của hôm qua từ server (heartbeat và chính sách đều lấy max của hai
+    bên) và khóa máy oan cả ngày. Hàm này được gọi ở mọi chỗ server đọc hoặc
+    gửi bộ đếm cho agent và phụ huynh.
+
+    Trả về True nếu vừa đặt lại.
+    """
+    current = now_local or utc_now().astimezone()
+    today = current.strftime("%Y-%m-%d")
+    stored = str(getattr(device, "usage_date", "") or "")
+
+    if not stored:
+        # Bản ghi cũ chưa có cột usage_date: suy ra ngày từ lần cuối agent liên lạc.
+        last_seen = getattr(device, "last_seen_at", None)
+        if last_seen is not None:
+            if last_seen.tzinfo is None:
+                last_seen = last_seen.replace(tzinfo=timezone.utc)
+            stored = last_seen.astimezone(current.tzinfo).strftime("%Y-%m-%d")
+        else:
+            stored = today
+
+    if stored == today:
+        if device.usage_date != today:
+            device.usage_date = today
+        return False
+
+    device.usage_date = today
+    device.used_minutes_today = 0
+    device.bonus_minutes = 0
+    device.limit_paused_today = False
+    device.quota_locked = False
+    device.grace_remaining_seconds = 0
+    device.active_warning_level = None
+    device.category_usage_seconds_json = "{}"
+    return True
+
+
 def _daily_limit_for_tier(tier: str) -> int:
     for p in DEFAULT_AGE_PROFILES:
         if p.id.value == tier:
@@ -863,6 +904,9 @@ def serialize_tasks(db: Session, device_id: str) -> list[TaskRewardSchema]:
 def build_state_snapshot(
     db: Session, device: Device, settings: ServerSettings
 ) -> OgkStateSnapshotSchema:
+    if roll_over_device_day(device):
+        db.commit()
+        db.refresh(device)
     paired = is_device_paired(db, device)
     effective_online = bool(device.online and paired)
     weekly_usage, reports = build_weekly_usage_and_reports(db, device)
