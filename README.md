@@ -385,4 +385,5 @@ Ngoài 93 test tự động, hệ thống đã chạy thật trên 1 máy Mac (p
 | Chế độ Service không bao giờ trừ quota (dùng máy liên tục 2 phút vẫn còn 7200 giây): dịch vụ chạy ở session 0, không thấy chuột/phím của trẻ | Biểu tượng khay (chạy trong phiên của trẻ) đo số giây chưa thao tác và trạng thái khóa màn hình, báo về agent mỗi 5 giây |
 | Dừng dịch vụ (`Stop-Service`) xong DNS của Windows vẫn là 127.0.0.1 → máy mất mạng | Dịch vụ trả DNS về như cũ ngay trong bước dừng, trước khi báo "đã dừng" |
 | Trẻ bấm "Hôm nay em đã dùng gì" trên biểu tượng khay, trình duyệt mới mở trang nhưng báo "Chưa kết nối (HTTP 401)" vì chưa có token cục bộ | Biểu tượng khay mở trang kèm token cấp trẻ trong phần `#` của địa chỉ (không gửi lên server); trang tự lưu token, tự vào chế độ "Máy của Trẻ" và xóa token khỏi thanh địa chỉ |
+| Mở facebook.com thì góc màn hình hiện nhiều thông báo chặn với tên miền phụ khó hiểu (`fbcdn.net`, `facebook.net`…) | Gộp các lần chặn cùng nhóm thành một thông báo mang tên trang chính trẻ vừa mở, kèm "và N tên miền liên quan"; mỗi nhóm tối đa 1 thông báo/phút |
 

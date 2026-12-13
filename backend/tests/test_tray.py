@@ -281,3 +281,25 @@ def test_background_uncategorized_queries_do_not_spam_child() -> None:
     typed = _dns_event("www.trang-la.vn", "b3", "Chưa phân loại", "uncategorized")
     d2 = c.step(_status(dnsStats={"recentEvents": [typed, *bg]}), now=2.0)
     assert len(d2.notifications) == 1  # trẻ gõ địa chỉ trang lạ -> vẫn được giải thích
+
+
+def test_one_page_with_many_subdomains_gives_one_clear_notification() -> None:
+    # Lỗi R: mở facebook.com, trình duyệt hỏi hàng loạt tên miền phụ → trước đây hiện
+    # nhiều thông báo với tên lạ (fbcdn.net, facebook.net…). Giờ chỉ 1 thông báo, tên trang chính.
+    c = TrayController()
+    c.step(_status(dnsStats={"recentEvents": []}), now=0.0)
+    burst = [
+        _dns_event("static.xx.fbcdn.net", "b4"),
+        _dns_event("edge-chat.facebook.com", "b3"),
+        _dns_event("connect.facebook.net", "b2"),
+        _dns_event("www.facebook.com", "b1"),
+    ]
+    d = c.step(_status(dnsStats={"recentEvents": burst}), now=1.0)
+    assert len(d.notifications) == 1
+    title, message = d.notifications[0]
+    assert title == "Trang facebook.com đang bị chặn"
+    assert "2 tên miền liên quan" in message  # fbcdn.net, facebook.net
+
+    later = [_dns_event("scontent.fbcdn.net", "b5")] + burst
+    d2 = c.step(_status(dnsStats={"recentEvents": later}), now=10.0)
+    assert d2.notifications == []  # tên miền phụ tải tiếp -> im lặng

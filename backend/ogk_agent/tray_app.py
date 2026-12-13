@@ -194,6 +194,15 @@ class TrayController:
             return ".".join(parts[-3:])  # vd: abc.com.vn
         return ".".join(parts[-2:]) if len(parts) >= 2 else domain
 
+    @classmethod
+    def _pick_main_site(cls, evs: list[dict[str, Any]]) -> dict[str, Any]:
+        """Trang trẻ vừa gõ: ưu tiên dạng www.<tên>, rồi tên ngắn nhất (ít tầng nhất)."""
+        def rank(ev: dict[str, Any]) -> tuple[int, int, int]:
+            d = str(ev.get("domain") or "").lower().strip(".")
+            return (0 if d.startswith("www.") else 1, d.count("."), len(d))
+
+        return min(evs, key=rank)
+
     # Nhóm mà trẻ chủ động mở (bị chặn vì luật của bố mẹ) -> luôn giải thích.
     CHILD_FACING_CATEGORIES = frozenset({"social", "games", "entertainment", "inappropriate"})
 
@@ -227,24 +236,52 @@ class TrayController:
             # Lần đầu khay mở: các lần chặn cũ đã xảy ra trước đó -> không báo lại.
             self._dns_primed = True
             return notes
-        for ev in reversed(fresh):  # recentEvents mới nhất đứng đầu -> báo theo thứ tự thời gian
+        # Lỗi R (phát hiện khi quay demo 13/12/2026): mở facebook.com thì trình duyệt hỏi DNS
+        # hàng loạt tên miền phụ (static.xx.fbcdn.net, edge-chat.facebook.com, …) → góc màn
+        # hình hiện nhiều thông báo với tên lạ, rối mắt. Gộp các lần chặn cùng nhóm trong một
+        # lượt thành MỘT thông báo, đặt tên theo trang chính trẻ vừa mở; mỗi nhóm tối đa
+        # 1 thông báo / 60 giây.
+        groups: dict[str, list[dict[str, Any]]] = {}
+        order: list[str] = []
+        for ev in reversed(fresh):  # recentEvents mới nhất đứng đầu -> xét theo thứ tự thời gian
             if ev.get("action") != "block":
                 continue
             if ev.get("categoryId") == "doh" or ev.get("dohBypassDetected"):
                 continue  # trình duyệt tự gọi DoH ngầm, không phải trẻ mở trang -> không làm phiền
             if not self._looks_like_child_visit(ev):
                 continue  # truy vấn nền của Windows/ứng dụng -> chặn im lặng, không làm phiền trẻ
-            site = self._short_domain(str(ev.get("domain") or ""))
-            last = self._domain_last_notified.get(site)
-            if last is not None and now - last < self.domain_cooldown_seconds:
+            cat_key = str(ev.get("categoryId") or ev.get("categoryName") or "")
+            if cat_key not in groups:
+                groups[cat_key] = []
+                order.append(cat_key)
+            groups[cat_key].append(ev)
+
+        for cat_key in order:
+            evs = groups[cat_key]
+            main = self._pick_main_site(evs)
+            site = self._short_domain(str(main.get("domain") or ""))
+            others = {
+                self._short_domain(str(e.get("domain") or "")) for e in evs
+            } - {site}
+            last_site = self._domain_last_notified.get(site)
+            last_cat = self._domain_last_notified.get(f"cat:{cat_key}")
+            if last_site is not None and now - last_site < self.domain_cooldown_seconds:
                 continue
+            if (
+                last_cat is not None
+                and now - last_cat < self.domain_cooldown_seconds
+                and not str(main.get("domain") or "").lower().startswith("www.")
+            ):
+                continue  # chỉ là tên miền phụ của trang vừa báo -> im lặng
             self._domain_last_notified[site] = now
+            self._domain_last_notified[f"cat:{cat_key}"] = now
+            extra = f" (và {len(others)} tên miền liên quan)" if others else ""
             notes.append(
                 (
                     f"Trang {site} đang bị chặn",
-                    f"Lý do: thuộc nhóm “{ev.get('categoryName') or 'chưa phân loại'}” theo luật bố mẹ đặt "
-                    "cho máy này — không phải lỗi mạng. Nếu cần cho việc học, con bấm biểu tượng khay "
-                    "→ 'Hôm nay em đã dùng gì' → 'Xin mở trang'.",
+                    f"Lý do: thuộc nhóm “{main.get('categoryName') or 'chưa phân loại'}”{extra} theo luật "
+                    "bố mẹ đặt cho máy này — không phải lỗi mạng. Nếu cần cho việc học, con bấm biểu "
+                    "tượng khay → 'Hôm nay em đã dùng gì' → 'Xin mở trang'.",
                 )
             )
         return notes
