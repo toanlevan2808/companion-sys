@@ -62,3 +62,36 @@ def test_service_does_not_use_console_log_formatter() -> None:
     source = Path(ws.__file__).read_text(encoding="utf-8")
     assert "log_config=None" in source
     assert "sys.stdout is None" in source
+
+
+def test_install_script_lets_child_account_run_python() -> None:
+    # Lỗi L: Python cài riêng cho tài khoản ASUS → tài khoản "Con" không chạy được biểu tượng khay.
+    script = (ws.BACKEND_DIR / "scripts" / "install_child_agent_windows.ps1").read_text(
+        encoding="utf-8-sig"
+    )
+    assert "S-1-5-32-545:(OI)(CI)RX" in script
+
+
+def test_tray_task_runs_once_per_logged_in_user() -> None:
+    # Lỗi M: tác vụ đăng nhập cho nhóm Users bị Windows từ chối (0x800710E0) → trẻ không
+    # thấy biểu tượng. Thêm lối tắt vào thư mục Startup chung của mọi tài khoản.
+    script = (ws.BACKEND_DIR / "scripts" / "install_child_agent_windows.ps1").read_text(
+        encoding="utf-8-sig"
+    )
+    assert "-MultipleInstances Parallel" in script
+    assert 'GetFolderPath("CommonStartup")' in script
+    assert "OGK-Tray.lnk" in script
+
+
+def test_install_script_uses_pin_instead_of_ca_for_self_signed_server() -> None:
+    # Lỗi N: dịch vụ dùng VERIFY_SSL=true với chứng chỉ tự ký → không heartbeat được, im lặng.
+    script = (ws.BACKEND_DIR / "scripts" / "install_child_agent_windows.ps1").read_text(
+        encoding="utf-8-sig"
+    )
+    assert "OGK_VERIFY_SSL=$VerifySsl" in script
+    assert 'if ($ServerCertSha256) { "false" }' in script
+
+
+def test_heartbeat_failures_are_logged_visibly() -> None:
+    source = (ws.BACKEND_DIR / "ogk_agent" / "sync_worker.py").read_text(encoding="utf-8")
+    assert 'logger.debug("Heartbeat cycle error"' not in source

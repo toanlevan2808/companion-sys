@@ -619,7 +619,7 @@ class AgentSyncWorker:
                 try:
                     await self.send_heartbeat_once()
                 except Exception:
-                    logger.debug("Heartbeat cycle error", exc_info=True)
+                    logger.warning("Heartbeat cycle error (không nói chuyện được với server)", exc_info=True)
                 state = self.store.get_state_row()
                 wait_sec = (
                     float(self.settings.heartbeat_interval_sec)

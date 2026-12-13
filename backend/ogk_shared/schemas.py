@@ -493,6 +493,9 @@ class AgentStatusResponseSchema(BaseModel):
 class TrayHeartbeatBody(BaseModel):
     indicatorVisible: bool = True
     pid: int | None = None
+    # Lỗi O: Windows Service (session 0) không thấy chuột/phím của trẻ. Biểu tượng khay
+    # chạy trong phiên của trẻ nên tự đo "bao lâu chưa thao tác" và báo về agent.
+    idleSeconds: int | None = Field(default=None, ge=0)
 
 
 # === Parent Auth & Enrollment ===

@@ -6,6 +6,7 @@ import sys
 import uuid
 from dataclasses import dataclass, field
 import threading
+import time
 from typing import Any, Callable
 
 import psutil
@@ -61,6 +62,40 @@ def is_workstation_locked() -> bool:
     return False
 
 
+# Lỗi O (phát hiện khi chạy dạng Windows Service 13/12/2026): dịch vụ chạy ở session 0,
+# GetLastInputInfo ở đó không thấy chuột/phím của trẻ → agent tưởng không ai dùng máy và
+# KHÔNG BAO GIỜ trừ quota. Biểu tượng khay (chạy trong phiên của trẻ) báo số giây chưa
+# thao tác qua nhịp tim mỗi 5 giây; agent ưu tiên con số này khi còn mới.
+USER_IDLE_REPORT_MAX_AGE_SEC = 20.0
+_user_idle_reports: dict[int, tuple[float, int]] = {}
+_user_idle_lock = threading.Lock()
+
+
+def record_user_idle_report(pid: int | None, idle_seconds: int, now: float | None = None) -> None:
+    ts = time.monotonic() if now is None else now
+    with _user_idle_lock:
+        _user_idle_reports[int(pid or 0)] = (ts, max(0, int(idle_seconds)))
+
+
+def reported_user_idle_seconds(now: float | None = None) -> int | None:
+    """Số giây chưa thao tác do biểu tượng khay báo (lấy phiên đang dùng nhiều nhất)."""
+    ts_now = time.monotonic() if now is None else now
+    with _user_idle_lock:
+        fresh = [
+            idle
+            for ts, idle in _user_idle_reports.values()
+            if ts_now - ts <= USER_IDLE_REPORT_MAX_AGE_SEC
+        ]
+        for key in [k for k, (ts, _) in _user_idle_reports.items() if ts_now - ts > 300]:
+            _user_idle_reports.pop(key, None)
+    return min(fresh) if fresh else None
+
+
+def clear_user_idle_reports() -> None:
+    with _user_idle_lock:
+        _user_idle_reports.clear()
+
+
 def get_os_idle_seconds() -> int:
     """Returns seconds since last keyboard/mouse input on Windows; 0 fallback on Linux/macOS.
 
@@ -69,6 +104,9 @@ def get_os_idle_seconds() -> int:
     """
     if sys.platform != "win32":
         return 0
+    reported = reported_user_idle_seconds()
+    if reported is not None:
+        return reported
     if is_workstation_locked():
         return LOCKED_SCREEN_IDLE_SECONDS
     try:

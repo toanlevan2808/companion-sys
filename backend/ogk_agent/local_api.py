@@ -27,7 +27,11 @@ from ogk_agent.local_store import (
     compute_warning_level,
     is_schedule_slot_allowed,
 )
-from ogk_agent.process_monitor import build_agent_ui_projections, get_os_idle_seconds
+from ogk_agent.process_monitor import (
+    build_agent_ui_projections,
+    get_os_idle_seconds,
+    record_user_idle_report,
+)
 from ogk_agent.sync_worker import AgentSyncWorker, build_dns_policy_from_store
 from ogk_agent.system_enforcer import SystemDnsAndDohEnforcer
 from ogk_shared.domain_catalog import (
@@ -391,6 +395,8 @@ def create_agent_local_app(
         # Nhịp tim từ biểu tượng khay (NT1). Chỉ để agent biết icon có đang hiện;
         # KHÔNG có quyền tắt luật nên trẻ gọi giả cũng không gỡ được gì.
         presence.record(body.indicatorVisible, body.pid)
+        if body.idleSeconds is not None:
+            record_user_idle_report(body.pid, body.idleSeconds)
         return {"ok": True, "trayConnected": presence.connected()}
 
     @app.get(

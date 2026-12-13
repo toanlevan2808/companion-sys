@@ -285,7 +285,11 @@ class AgentLocalClient:
             self._request(
                 "POST",
                 "/api/v1/agent/tray/heartbeat",
-                {"indicatorVisible": bool(indicator_visible), "pid": os.getpid()},
+                {
+                    "indicatorVisible": bool(indicator_visible),
+                    "pid": os.getpid(),
+                    "idleSeconds": user_session_idle_seconds(),
+                },
             )
             return True
         except (urllib.error.URLError, OSError, ValueError):
@@ -306,6 +310,38 @@ class AgentLocalClient:
             return True
         except (urllib.error.URLError, OSError, ValueError):
             return False
+
+
+SESSION_LOCKED_IDLE_SECONDS = 86_400
+
+
+def user_session_idle_seconds() -> int:
+    """Số giây trẻ chưa đụng chuột/phím, đo NGAY TRONG phiên của trẻ (lỗi O).
+
+    Màn hình đang khóa → coi như rất lâu để agent dừng đếm ngay (lỗi J).
+    """
+    if sys.platform != "win32":
+        return 0
+    try:
+        import ctypes
+
+        user32 = ctypes.windll.user32
+        desktop = user32.OpenInputDesktop(0, False, 0x0100)  # DESKTOP_SWITCHDESKTOP
+        if not desktop:
+            return SESSION_LOCKED_IDLE_SECONDS  # đang ở màn hình khóa / đăng nhập
+        user32.CloseDesktop(desktop)
+
+        class LASTINPUTINFO(ctypes.Structure):
+            _fields_ = [("cbSize", ctypes.c_uint), ("dwTime", ctypes.c_uint)]
+
+        lii = LASTINPUTINFO()
+        lii.cbSize = ctypes.sizeof(LASTINPUTINFO)
+        if user32.GetLastInputInfo(ctypes.byref(lii)):
+            elapsed_ms = (ctypes.windll.kernel32.GetTickCount() - lii.dwTime) & 0xFFFFFFFF
+            return max(0, int(elapsed_ms // 1000))
+    except Exception:  # noqa: BLE001
+        pass
+    return 0
 
 
 def lock_workstation() -> bool:

@@ -250,6 +250,7 @@ export interface AgentStatusResponse {
 - `backend/tests/test_child_ui_cors.py` — Trang của con mở từ máy phụ huynh vẫn gọi được agent cục bộ; trang lạ vẫn bị từ chối.
 - `backend/tests/test_locked_screen_not_counted.py` — Màn hình khóa thì không trừ quota.
 - `backend/tests/test_windows_service_bootstrap.py` — Dịch vụ Windows tìm thấy code khi chạy từ System32, có nhật ký lỗi; script cài kiểm tra dịch vụ chạy thật.
+- `backend/tests/test_service_user_idle.py` — Chế độ Service dùng số giây chưa thao tác do biểu tượng khay báo về.
 - Các bộ còn lại: `test_app_and_dns_filtering.py`, `test_screen_time_management.py`, `test_security_privacy_audit.py`, `test_safety_invariants.py`, `test_parent_auth.py`, `test_profile_consent_and_reports.py`, `test_agent_runtime_startup.py`, `test_dev_cert.py`.
 
 ---
@@ -377,4 +378,8 @@ Ngoài 93 test tự động, hệ thống đã chạy thật trên 1 máy Mac (p
 | Chạy 2 máy: trang của con (mở từ máy phụ huynh `http://192.168.1.12:3000`) luôn báo "Chưa kết nối được tới OGK-Agent" vì API cục bộ của agent chỉ cho trang `localhost` gọi (CORS) | Agent cho phép thêm đúng nguồn `OGK_CHILD_UI_URL`, trả lời đồng ý cho yêu cầu "truy cập mạng cục bộ" của Chrome; token cục bộ vẫn bắt buộc |
 | Khóa máy (Win+L) 3 phút mà quota vẫn bị trừ đủ 3 phút: agent chỉ dừng đếm khi không đụng chuột/phím quá 5 phút, không biết màn hình đang khóa | Nhận biết màn hình khóa (tiến trình `LogonUI.exe`) và dừng đếm ngay |
 | Cài dạng Windows Service: Windows báo "service did not respond in a timely fashion", dịch vụ không chạy mà script vẫn báo thành công | Dịch vụ tự thêm thư mục `backend` vào đường dẫn và đọc đúng `.env`; ghi nhật ký `ProgramData\OGK-Agent\service.log`, lỗi thì tự dừng để Windows khởi động lại; script cài đặt kiểm tra dịch vụ chạy thật; chép `python3XX.dll` cạnh `pythonservice.exe` vì tài khoản SYSTEM không thấy thư mục cài Python của người dùng (sự kiện 7009) |
+| Đăng nhập tài khoản thường của trẻ thì không có biểu tượng khay: Python được cài riêng trong thư mục của tài khoản phụ huynh, tài khoản trẻ bị "Access is denied" | Script cài đặt cấp quyền đọc/chạy thư mục Python cho nhóm Users (khuyên cài Python "for all users") |
+| Trẻ đăng nhập mà biểu tượng khay không tự bật: tác vụ OGK-Tray (đăng ký cho nhóm Users) bị Windows từ chối, mã 0x800710E0 | Thêm lối tắt biểu tượng vào thư mục Startup chung của mọi tài khoản (chỉ admin sửa được) |
+| Chế độ Service không nhận luật mới từ phụ huynh (không heartbeat, không báo lỗi): file `.env` của dịch vụ bật kiểm tra chứng chỉ theo CA, mà server phòng lab dùng chứng chỉ tự ký | Khi có mã ghim thì xác minh bằng mã ghim SPKI (chặt hơn CA); lỗi heartbeat được ghi rõ vào nhật ký |
+| Chế độ Service không bao giờ trừ quota (dùng máy liên tục 2 phút vẫn còn 7200 giây): dịch vụ chạy ở session 0, không thấy chuột/phím của trẻ | Biểu tượng khay (chạy trong phiên của trẻ) đo số giây chưa thao tác và trạng thái khóa màn hình, báo về agent mỗi 5 giây |
 

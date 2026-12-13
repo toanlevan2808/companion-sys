@@ -46,6 +46,10 @@ if (-not $AdminToken) {
     $GeneratedAdminToken = $true
 }
 
+# Loi N: server phong lab dung chung chi tu ky -> kiem tra theo chuoi CA (VERIFY_SSL=true)
+# luon that bai, dich vu khong heartbeat duoc va khong nhan luat moi (im lang). Khi da co
+# ma ghim SPKI thi xac minh bang ma ghim (chat hon CA); chi bat kiem tra CA khi khong ghim.
+$VerifySsl = if ($ServerCertSha256) { "false" } else { "true" }
 Write-Host "[OGK] Cau hinh bien moi truong chay that cho may tre..." -ForegroundColor Cyan
 $envPath = Join-Path $BackendDir ".env"
 @"
@@ -56,6 +60,7 @@ OGK_ADMIN_TOKEN=$AdminToken
 OGK_DEMO_MODE=false
 OGK_AGENT_SERVER_URL=$ServerUrl
 OGK_SERVER_CERT_SHA256=$ServerCertSha256
+OGK_VERIFY_SSL=$VerifySsl
 OGK_REQUIRE_VISIBLE_INDICATOR=true
 OGK_TRAY_MODE=external
 OGK_CHILD_UI_URL=$ChildUiUrl
@@ -96,11 +101,27 @@ $TrayAction = New-ScheduledTaskAction -Execute $PythonW `
     -Argument "-m ogk_agent.tray_app --config `"$TrayConfig`"" -WorkingDirectory $BackendDir
 $TrayTrigger = New-ScheduledTaskTrigger -AtLogOn
 $TrayPrincipal = New-ScheduledTaskPrincipal -GroupId "S-1-5-32-545" -RunLevel Limited   # BUILTIN\Users
-$TraySettings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+# Cho moi tai khoan dang nhap mot ban bieu tuong rieng (Parallel).
+$TraySettings = New-ScheduledTaskSettingsSet -MultipleInstances Parallel -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
     -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1)
 Register-ScheduledTask -TaskName "OGK-Tray" -Action $TrayAction -Trigger $TrayTrigger `
     -Principal $TrayPrincipal -Settings $TraySettings -Force | Out-Null
 Write-Host "[OGK] Da dang ky Scheduled Task 'OGK-Tray' (bieu tuong khay cho moi tai khoan dang nhap)." -ForegroundColor Green
+
+# Loi M: tren may that, tac vu dang nhap cho NHOM Users bi Windows tu choi khi tre dang nhap
+# (LastTaskResult 0x800710E0 "The operator or administrator has refused the request") ->
+# tre khong thay bieu tuong. Them loi tat vao thu muc Startup CHUNG cua moi tai khoan
+# (ProgramData, chi Administrators sua duoc -> tre khong xoa duoc).
+$CommonStartup = [Environment]::GetFolderPath("CommonStartup")
+$TrayLink = Join-Path $CommonStartup "OGK-Tray.lnk"
+$Shell = New-Object -ComObject WScript.Shell
+$Lnk = $Shell.CreateShortcut($TrayLink)
+$Lnk.TargetPath = $PythonW
+$Lnk.Arguments = "-m ogk_agent.tray_app --config `"$TrayConfig`""
+$Lnk.WorkingDirectory = $BackendDir
+$Lnk.Description = "Nguoi Ban Dong Hanh - bieu tuong khay (NT1)"
+$Lnk.Save()
+Write-Host "[OGK] Da tao loi tat $TrayLink (bieu tuong tu bat khi bat ky ai dang nhap)." -ForegroundColor Green
 
 Push-Location $BackendDir
 try {
@@ -111,6 +132,14 @@ try {
     # vao canh pythonservice.exe.
     $VenvDir = Split-Path (Split-Path $PythonExe)
     $BasePython = (& $PythonExe -c "import sys; print(sys.base_prefix)").Trim()
+    # Loi L: Python cai "chi cho tai khoan nay" nam trong C:\Users\<ten>\AppData -> tai khoan
+    # cua tre (nhom Users) khong doc duoc, bieu tuong khay (chay bang tai khoan tre) khong
+    # khoi dong: "did not find executable ... Access is denied". Cap quyen doc + chay
+    # cho nhom Users tren thu muc Python (nen cai Python "for all users" de tranh loi nay).
+    if ($BasePython -like "$env:SystemDrive\Users\*") {
+        Write-Host "[OGK] Python dang nam trong thu muc rieng cua $env:USERNAME -> cap quyen doc cho nhom Users..." -ForegroundColor Yellow
+        & icacls $BasePython /grant "*S-1-5-32-545:(OI)(CI)RX" | Out-Null
+    }
     Get-ChildItem -Path $BasePython -Filter "python*.dll" -ErrorAction SilentlyContinue |
         Copy-Item -Destination $VenvDir -Force
     Get-ChildItem -Path (Join-Path $VenvDir "Lib\site-packages\pywin32_system32") -Filter "*.dll" -ErrorAction SilentlyContinue |
