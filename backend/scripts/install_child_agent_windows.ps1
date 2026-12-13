@@ -1,4 +1,4 @@
-#Requires -RunAsAdministrator
+﻿#Requires -RunAsAdministrator
 <#
 .SYNOPSIS
   Cài đặt OGK-Agent chạy thật dưới quyền SYSTEM trên máy của trẻ (Windows 10/11):
@@ -113,6 +113,26 @@ try {
     & $PythonExe -m ogk_agent.windows_service start
 } finally {
     Pop-Location
+}
+
+# Loi K: truoc day script van bao "Da kich hoat" du dich vu khong chay duoc.
+# Cho toi da 20 giay, kiem tra trang thai THAT cua dich vu.
+$svcOk = $false
+for ($i = 0; $i -lt 20; $i++) {
+    $svc = Get-Service -Name OGKAgentService -ErrorAction SilentlyContinue
+    if ($svc -and $svc.Status -eq 'Running') { $svcOk = $true; break }
+    Start-Sleep -Seconds 1
+}
+if (-not $svcOk) {
+    Write-Host "[OGK] LOI: OGKAgentService KHONG chay duoc." -ForegroundColor Red
+    $svcLog = Join-Path $DataDir "service.log"
+    if (Test-Path $svcLog) {
+        Write-Host "[OGK] 30 dong cuoi cua $svcLog :" -ForegroundColor Yellow
+        Get-Content $svcLog -Tail 30
+    } else {
+        Write-Host "[OGK] Chua co $svcLog. Thu: & `"$BackendDir\.venv\pythonservice.exe`" -debug OGKAgentService" -ForegroundColor Yellow
+    }
+    exit 1
 }
 
 Write-Host "[OGK] Da kich hoat OGKAgentService (SYSTEM) voi chi bao cong khai." -ForegroundColor Green

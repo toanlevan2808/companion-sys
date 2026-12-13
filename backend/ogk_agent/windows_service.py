@@ -6,8 +6,18 @@ import os
 import signal
 import sys
 import threading
+import traceback
+from pathlib import Path
 
-import uvicorn
+# Lỗi K (phát hiện khi cài Windows Service thật 13/12/2026): Windows bật dịch vụ bằng
+# pythonservice.exe, đứng ở C:\Windows\System32 và chỉ thêm thư mục ogk_agent\ vào
+# sys.path → không tìm thấy gói "ogk_agent", không đọc được backend\.env. Thêm thư mục
+# backend vào sys.path trước mọi lệnh import của dự án.
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
+import uvicorn  # noqa: E402
 
 from ogk_agent.config import AgentSettings, get_agent_settings
 from ogk_agent.dns_proxy import LocalDnsProxyServer
@@ -184,6 +194,30 @@ async def _run_agent_runtime() -> None:
         store.close()
 
 
+def setup_service_file_logging() -> Path:
+    """Dịch vụ không có cửa sổ: ghi nhật ký vào ProgramData\\OGK-Agent\\service.log."""
+    base = Path(os.environ.get("ProgramData", r"C:\ProgramData")) / "OGK-Agent"
+    try:
+        base.mkdir(parents=True, exist_ok=True)
+        log_file = base / "service.log"
+        handler: logging.Handler = logging.FileHandler(log_file, encoding="utf-8")
+    except OSError:
+        log_file = BACKEND_DIR / "service.log"
+        handler = logging.FileHandler(log_file, encoding="utf-8")
+    handler.setFormatter(
+        logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s")
+    )
+    root = logging.getLogger()
+    root.setLevel(logging.INFO)
+    if not any(
+        isinstance(h, logging.FileHandler)
+        and getattr(h, "baseFilename", "") == str(log_file)
+        for h in root.handlers
+    ):
+        root.addHandler(handler)
+    return log_file
+
+
 def _ignore_further_ctrl_c() -> None:
     try:
         signal.signal(signal.SIGINT, signal.SIG_IGN)
@@ -254,6 +288,10 @@ if sys.platform == "win32":
             self._run_service_loop()
 
         def _run_service_loop(self) -> None:
+            # Đọc đúng backend\.env và ghi nhật ký ra file để biết vì sao dịch vụ dừng.
+            os.chdir(BACKEND_DIR)
+            log_file = setup_service_file_logging()
+            logger.info("OGKAgentService khởi động (python=%s, log=%s)", sys.executable, log_file)
             settings = get_agent_settings()
             enforce_anti_stealth_and_privileges(settings)
             store = AgentLocalStore(
@@ -337,9 +375,21 @@ if sys.platform == "win32":
                 try:
                     self._loop.run_until_complete(_service_main())
                 except TrayIndicatorUnavailable as exc:
+                    logger.error("%s", exc)
                     servicemanager.LogErrorMsg(str(exc))
-                    win32event.SetEvent(self.hWaitStop)  # tự dừng dịch vụ
+                except BaseException:  # noqa: BLE001
+                    # Trước đây lỗi ở luồng này bị nuốt mất: dịch vụ "treo" im lặng,
+                    # không phục vụ API, không ghi gì. Giờ ghi rõ nguyên nhân rồi tự dừng
+                    # để Windows (Service Recovery) khởi động lại.
+                    detail = traceback.format_exc()
+                    logger.error("OGKAgentService gặp lỗi và sẽ dừng:\n%s", detail)
+                    try:
+                        servicemanager.LogErrorMsg(f"OGKAgentService lỗi:\n{detail}")
+                    except Exception:  # noqa: BLE001
+                        pass
                 finally:
+                    win32event.SetEvent(self.hWaitStop)  # luồng chính hết chờ → dịch vụ dừng
+                    logger.info("OGKAgentService đã dừng.")
                     self._loop.close()
                     store.close()
 
