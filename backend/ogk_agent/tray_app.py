@@ -368,7 +368,13 @@ def user_session_idle_seconds() -> int:
         desktop = user32.OpenInputDesktop(0, False, 0x0100)  # DESKTOP_SWITCHDESKTOP
         if not desktop:
             return SESSION_LOCKED_IDLE_SECONDS  # đang ở màn hình khóa / đăng nhập
+        # Lỗi V: trên Windows 11, OpenInputDesktop vẫn thành công khi máy khóa.
+        # SwitchDesktop về màn hình đang nhập thì thất bại khi máy khóa → đó mới là
+        # dấu hiệu đáng tin (khi không khóa, lệnh này không đổi gì).
+        can_switch = bool(user32.SwitchDesktop(desktop))
         user32.CloseDesktop(desktop)
+        if not can_switch:
+            return SESSION_LOCKED_IDLE_SECONDS
 
         class LASTINPUTINFO(ctypes.Structure):
             _fields_ = [("cbSize", ctypes.c_uint), ("dwTime", ctypes.c_uint)]

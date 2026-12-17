@@ -43,3 +43,20 @@ def test_not_windows_never_locked(monkeypatch) -> None:
     monkeypatch.setattr(pm.sys, "platform", "darwin")
     assert pm.is_workstation_locked() is False
     assert pm.get_os_idle_seconds() == 0
+
+
+def test_locked_screen_wins_over_fresh_tray_report(monkeypatch) -> None:
+    """Lỗi V (17/12/2026, chế độ Windows Service): máy khóa (LogonUI chạy) nhưng
+    khay vẫn báo idle 4..53 giây và con số đó được ưu tiên → thời gian khóa máy
+    vẫn bị trừ (94 giây trôi qua, trừ 87 giây). Khóa máy phải thắng."""
+    monkeypatch.setattr(pm.sys, "platform", "win32")
+    monkeypatch.setattr(pm, "is_workstation_locked", lambda: True)
+    monkeypatch.setattr(pm, "reported_user_idle_seconds", lambda now=None: 4)
+    assert pm.get_os_idle_seconds() > 300
+
+
+def test_tray_checks_switchdesktop_to_detect_lock() -> None:
+    from pathlib import Path
+
+    src = (Path(pm.__file__).resolve().parent / "tray_app.py").read_text(encoding="utf-8")
+    assert "SwitchDesktop(desktop)" in src

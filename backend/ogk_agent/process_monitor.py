@@ -104,11 +104,15 @@ def get_os_idle_seconds() -> int:
     """
     if sys.platform != "win32":
         return 0
+    # Lỗi V (phát hiện khi chạy dạng Windows Service 17/12/2026): máy đang khóa
+    # (LogonUI.exe chạy) nhưng biểu tượng khay vẫn báo "mới thao tác 4-50 giây",
+    # và con số đó được ưu tiên → cả thời gian khóa máy vẫn bị trừ. Kiểm tra khóa
+    # máy PHẢI đứng trước số liệu khay báo.
+    if is_workstation_locked():
+        return LOCKED_SCREEN_IDLE_SECONDS
     reported = reported_user_idle_seconds()
     if reported is not None:
         return reported
-    if is_workstation_locked():
-        return LOCKED_SCREEN_IDLE_SECONDS
     try:
         import ctypes
 
