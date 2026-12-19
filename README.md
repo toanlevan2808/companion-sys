@@ -21,9 +21,10 @@ Hệ thống kiểm soát máy tính cho trẻ theo triết lý **minh bạch & 
 | **Máy phụ huynh** (Mac/Linux) | `./scripts/start-parent.sh` | Tự tạo chứng chỉ TLS theo IP hiện tại, chạy `OGK-Server` (HTTPS `8443`) + giao diện React (`3000`). Lần đầu mở `https://127.0.0.1:8443/health` để chấp nhận chứng chỉ |
 | **Máy của trẻ** (Windows, PowerShell **Administrator**) | `.\scripts\start-child-agent.ps1 -ServerUrl "https://<IP-may-phu-huynh>:8443" -PairCode "<MA-8-KY-TU>" -ChildUiUrl "http://<IP-may-phu-huynh>:3000"` | Lần đầu cần `-PairCode`; các lần sau bỏ đi. Agent tự bật **biểu tượng khay** |
 | Máy của trẻ bị mất mạng do agent tắt đột ngột | `powershell -ExecutionPolicy Bypass -File .\scripts\khoi-phuc-mang.ps1` | Đưa DNS IPv4 + IPv6 về tự động, bỏ chính sách DoH của trình duyệt |
-| Kiểm thử | `cd backend && pytest -q` | **93 test** |
+| Kiểm thử | `cd backend && pytest -q` | **141 test** |
+| Video demo | https://youtu.be/2CZTJC8LLnE | 9 phút 29 giây, quay từng tiêu chí nghiệm thu trên máy thật |
 
-Cài thật dưới dạng Windows Service (không có cửa sổ console): `backend/scripts/install_child_agent_windows.ps1` — tạo token cục bộ + **token quản trị** ngẫu nhiên, ACL thư mục, Service Recovery của SCM và Scheduled Task `OGK-Tray`.
+Cài thật dưới dạng Windows Service (không có cửa sổ console): `backend/scripts/install_child_agent_windows.ps1` — tạo token cục bộ + **token quản trị** ngẫu nhiên, ACL thư mục, Service Recovery của SCM và lối tắt `OGK-Tray.lnk` trong thư mục Startup chung để biểu tượng khay tự bật khi trẻ đăng nhập (xem lỗi M).
 
 ---
 
@@ -368,7 +369,7 @@ Xem chi tiết từng trường dữ liệu tại [`PRIVACY.md`](./PRIVACY.md) v
 
 ## 8. Kiểm thử thực tế trên Windows
 
-Ngoài 93 test tự động, hệ thống đã chạy thật trên 1 máy Mac (phụ huynh) + 1 máy Windows 11 (trẻ). Kết quả và ảnh chụp nằm trong thư mục `bang-chung-kiem-thu/`. Các lỗi **chỉ lộ ra khi chạy thật** và đã được sửa:
+Ngoài 141 test tự động, hệ thống đã chạy thật trên 1 máy Mac (phụ huynh) + 1 máy Windows 11 (trẻ). Kết quả đo và ảnh chụp nằm trong báo cáo đồ án và video demo https://youtu.be/2CZTJC8LLnE. Các lỗi **chỉ lộ ra khi chạy thật** và đã được sửa:
 
 | Lỗi phát hiện | Cách sửa |
 |---|---|
